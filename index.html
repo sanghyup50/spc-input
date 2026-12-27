@@ -122,6 +122,20 @@ nav button.on{color:var(--red);border-top:3px solid var(--red);padding-top:5px}
 .lockpad button{padding:0;height:clamp(48px,8.5vh,62px);font-size:clamp(20px,6vw,26px);background:#EEF1F7;color:var(--ink);border:1px solid var(--line)}
 .lockpad button:active{background:#DCE2EF}
 .lockfoot{display:flex;justify-content:space-between;margin-top:10px;gap:8px}.lockfoot button{background:none;color:var(--mut);border:0;font-size:13px;text-decoration:underline;padding:6px}
+.repwrap{position:fixed;top:0;left:0;right:0;bottom:0;z-index:25;background:var(--bg);display:none;flex-direction:column}.repwrap.on{display:flex}
+.rephd{background:var(--red);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px}.rephd button{background:rgba(255,255,255,.2);color:#fff;padding:5px 12px;font-size:13px}
+.repbody{flex:1;overflow:auto;padding:8px;max-width:620px;width:100%;margin:0 auto}
+.repfoot{display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#E3E7F0;max-width:620px;width:100%;margin:0 auto}.repfoot button{flex:1;padding:11px 0;font-size:14px}
+.paper{background:#fff;border:1px solid #bbb;font-size:12px;color:#111}
+.paper .pt{background:var(--red);color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center}.paper .pt b{font-size:18px}.paper .pt i{font-style:normal;font-weight:800;font-size:20px}
+.paper table{border-collapse:collapse;width:100%}.paper td,.paper th{border:1px solid #999;padding:4px 5px;text-align:center;font-size:12px}.paper th{background:#F0F0F0}.paper td.l{text-align:left}
+.paper .pad{padding:0 8px;margin:0 0 6px}.paper .sec{background:#222;color:#fff;font-weight:700;padding:4px 10px;font-size:12px;margin:8px 0 0}
+.paper .okc{color:var(--ok);font-weight:700}.paper .ngc{color:var(--ng);font-weight:700}.paper td.ngbg{background:#FDE8E8;color:#B71C1C;font-weight:700}
+.paper .fin{display:flex;justify-content:space-between;align-items:center;border:2px solid var(--ok);margin:8px;padding:7px 12px;font-weight:700}.paper .fin.ng{border-color:var(--ng)}.paper .fin span{font-size:20px;color:var(--ok)}.paper .fin.ng span{color:var(--ng)}
+.paper .sign{display:flex;justify-content:flex-end;margin:6px 8px 10px}.paper .sign table{width:150px}.paper .sign td{height:36px}
+.repinfo .tg{display:inline-block;font-size:10px;background:#FFF3D6;color:#8A5A00;border-radius:4px;padding:1px 6px;margin-left:6px;font-weight:600}
+.rephist .it{display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid var(--line);padding:7px 0;font-size:13px}.rephist .it small{display:block;color:var(--mut);font-size:11.5px}.rephist .it button{padding:5px 9px;font-size:12px}
+#repSheet .sheetbox{max-height:92vh;overflow:auto}#repSheet input[type=text]{width:100%}#repSheet .c2>div{flex:1;min-width:0}#repSheet .row{gap:6px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(27,42,74,.92);color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;display:none;z-index:9;max-width:90%;text-align:center}
 @media (max-height:810px){.cell{height:clamp(24px,3.5vh,31px)}.keys button{padding:3px 0}.sum div{padding:2px 5px}.info{margin:3px 0;padding:4px 9px}.header .by{display:none}table.grid td{padding:1px 3px}}
 @media (max-height:700px){.cell{height:25px;font-size:14px;border-radius:6px}table.grid td{padding:1px 3px}.keys button{padding:2px 0;font-size:15px}.info .meta,header .by{display:none}.info th{display:none}.sum .k{font-size:9px}.sum div{padding:2px 4px}.sum .v{font-size:12px}.dock{padding:3px 10px}.actions{margin-top:3px}.actions button{padding:5px 0}nav button{padding:5px 0}nav button.on{padding-top:2px}.chip{font-size:11px;padding:1px 7px}.seg button{padding:3px 9px}#viewInput .card{padding:4px 8px}.info{margin:3px 0}}
@@ -142,6 +156,10 @@ nav button.on{color:var(--red);border-top:3px solid var(--red);padding-top:5px}
   <section class="view on" id="viewInput">
     <div id="inScroll">
       <div class="card">
+        <div class="row" style="margin:0 0 4px"><div class="seg" id="kindSeg" style="width:100%">
+            <button data-k="spc" style="flex:1">SPC 기록</button>
+            <button data-k="rep" style="flex:1">측정성적서</button>
+          </div></div>
         <div class="row">
           <select id="selItem"></select>
         </div>
@@ -155,6 +173,10 @@ nav button.on{color:var(--red);border-top:3px solid var(--red);padding-top:5px}
             <button data-m="single" style="flex:1">구분 없음</button>
           </div>
         </div>
+        <div class="row" id="basisRow" style="margin:0 0 4px;display:none"><div class="seg" id="basisSeg" style="width:100%">
+            <button data-b="indiv" style="flex:1">판정: 개별값 기준</button>
+            <button data-b="avg" style="flex:1">판정: 평균 기준</button>
+          </div></div>
                 <div id="fields"></div>
         <div class="sum" id="sum"></div>
       </div>
@@ -183,6 +205,7 @@ nav button.on{color:var(--red);border-top:3px solid var(--red);padding-top:5px}
       </div>
       <div class="legend" style="font-size:11.5px;color:var(--mut);line-height:1.5">카톡 전송 후 "전송 완료" 확인을 누르면 해당 기록이 '전송됨'으로 표시됩니다. 측정 결과가 메시지 본문으로 전송되며, 길면 여러 번에 나누어 보냅니다. 같은 기록을 다시 보내도 관리자 PC에서 중복 처리되므로 안전합니다.</div>
     </div>
+    <div class="card rephist" id="repHist"></div>
     <div class="card">
       <h3>품목별 현황 <span style="font-weight:400;font-size:11.5px;color:var(--mut)">(행을 누르면 해당 품목만 표시)</span></h3>
       <div id="itemSummary"></div>
@@ -259,6 +282,28 @@ nav button.on{color:var(--red);border-top:3px solid var(--red);padding-top:5px}
       <div class="row" style="margin:8px 0 0"><button class="ghost" id="memoClear">지우기</button><button id="memoDone" style="flex:1">완료</button></div>
     </div>
   </div>
+  <div id="repSheet" class="sheet">
+    <div class="sheetbox">
+      <h3>성적서 정보·규격</h3>
+      <div class="row c2"><div><label class="l">품번 *</label><input type="text" id="rPart" autocomplete="off" /></div><div><label class="l">품명</label><input type="text" id="rName" autocomplete="off" /></div></div>
+      <div class="row c2"><div><label class="l">차종</label><input type="text" id="rCar" placeholder="선택 입력" /></div><div><label class="l">고객</label><input type="text" id="rCust" placeholder="선택 입력" /></div></div>
+      <label class="l">측정 항목 구분</label>
+      <div class="row"><div class="seg" id="rModeSeg" style="width:100%"><button data-m="pair" style="flex:1">단경/장경 구분</button><button data-m="single" style="flex:1">구분 없음</button></div></div>
+      <label class="l">규격 입력 방식 · <b id="rSpecTitle">평균 규격</b></label>
+      <div class="row"><div class="seg" id="rMethodSeg" style="width:100%"><button data-s="range" style="flex:1">하한 / 상한</button><button data-s="tol" style="flex:1">중심 ± 공차</button></div></div>
+      <div class="row c2" id="rRange"><div><label class="l">하한</label><input type="text" id="rLsl" inputmode="decimal" /></div><div><label class="l">중심(선택)</label><input type="text" id="rCtr" inputmode="decimal" /></div><div><label class="l">상한</label><input type="text" id="rUsl" inputmode="decimal" /></div></div>
+      <div class="row c2" id="rTol" style="display:none"><div><label class="l">중심</label><input type="text" id="rTc" inputmode="decimal" /></div><div><label class="l">± 공차</label><input type="text" id="rTt" inputmode="decimal" /></div></div>
+      <div class="legend" id="rPrev" style="font-size:12px;color:var(--mut);margin:3px 0"></div>
+      <div class="row c2"><div><label class="l">측정기명</label><input type="text" id="rGauge" placeholder="예: 버니어캘리퍼" /></div><div><label class="l">측정기 등록번호</label><input type="text" id="rGaugeNo" placeholder="예: CAL-0123" /></div></div>
+      <select id="rGaugePick" style="margin-top:6px"><option value="">저장된 측정기에서 선택</option></select>
+      <div class="row" style="margin:10px 0 0"><button class="ghost" id="rCancel">취소</button><button id="rOk" style="flex:1">적용</button></div>
+    </div>
+  </div>
+  <div id="repWrap" class="repwrap">
+    <div class="rephd"><span>측정성적서</span><button id="repClose">닫기 ✕</button></div>
+    <div class="repbody" id="repBody"></div>
+    <div class="repfoot"><button id="repShare" style="background:#FEE500;color:#222">💬 카톡 전송</button><button class="ghost" id="repCopy">텍스트 복사</button><button class="ghost" id="repImg">이미지 저장</button></div>
+  </div>
   <nav>
     <button data-v="viewInput" class="on">입력</button>
     <button data-v="viewRecords">기록·전송</button>
@@ -272,7 +317,7 @@ nav button.on{color:var(--red);border-top:3px solid var(--red);padding-top:5px}
 <div id="dlg" class="dlgwrap"><div class="dlgbox"><div id="dlgMsg"></div><textarea id="dlgTxt" readonly></textarea><div class="dlgbtn"><button class="ghost" id="dlgNo">취소</button><button id="dlgOk">확인</button></div></div></div>
 <div id="toast"></div>
 
-<script id="embeddedMaster" type="application/json">{"schema":"spc-master/1","master_ver":"20261224-1949","created_at":"2026-12-24T10:49:50.919Z","meta":{"doc_no":"DW-8-스웨징-02a","title":"스웨징 작업조건","process":"스웨징","equipment":"자동/반자동 스웨징기","char_name":"스웨징품 외경 / Outer diameter after swaging","rev":"Rev1 2026.01.20"},"items":[{"no":1,"car":"","part_no":"55138-N9100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":40.45,"ctr":40.525,"usl":40.6},"long":{"lsl":40.45,"ctr":40.525,"usl":40.6},"single":{"lsl":40.45,"ctr":40.525,"usl":40.6}}},{"no":2,"car":"","part_no":"55218-L1000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":49.05,"ctr":49.125,"usl":49.2},"long":{"lsl":49.05,"ctr":49.125,"usl":49.2},"single":{"lsl":49.05,"ctr":49.125,"usl":49.2}}},{"no":3,"car":"","part_no":"55138-P2000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":40.05,"ctr":40.125,"usl":40.2},"long":{"lsl":40.05,"ctr":40.125,"usl":40.2},"single":{"lsl":40.05,"ctr":40.125,"usl":40.2}}},{"no":4,"car":"","part_no":"55218-N9100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":44.05,"ctr":44.125,"usl":44.2},"long":{"lsl":44.05,"ctr":44.125,"usl":44.2},"single":{"lsl":44.05,"ctr":44.125,"usl":44.2}}},{"no":5,"car":"","part_no":"55218-N9100","part_name":"","note":"일진향 · 대흥요청","n":5,"mode":"pair","spec":{"short":{"lsl":44,"ctr":44.025,"usl":44.05},"long":{"lsl":44,"ctr":44.025,"usl":44.05},"single":{"lsl":44,"ctr":44.025,"usl":44.05}}},{"no":6,"car":"","part_no":"55138-L1000","part_name":"","note":"대흥요청","n":5,"mode":"pair","spec":{"short":{"lsl":40.61,"ctr":40.62,"usl":40.63},"long":{"lsl":40.61,"ctr":40.62,"usl":40.63},"single":{"lsl":40.61,"ctr":40.62,"usl":40.63}}},{"no":7,"car":"","part_no":"55258-S8000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":40.05,"ctr":40.125,"usl":40.2},"long":{"lsl":40.05,"ctr":40.125,"usl":40.2},"single":{"lsl":40.05,"ctr":40.125,"usl":40.2}}},{"no":8,"car":"","part_no":"55138-S8000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":40.05,"ctr":40.125,"usl":40.2},"long":{"lsl":40.05,"ctr":40.125,"usl":40.2},"single":{"lsl":40.05,"ctr":40.125,"usl":40.2}}},{"no":9,"car":"","part_no":"55217-F2AA0","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":40.05,"ctr":40.125,"usl":40.2},"long":{"lsl":40.05,"ctr":40.125,"usl":40.2},"single":{"lsl":40.05,"ctr":40.125,"usl":40.2}}},{"no":10,"car":"","part_no":"54584-AT000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":68.05,"ctr":68.125,"usl":68.2},"long":{"lsl":68.05,"ctr":68.125,"usl":68.2},"single":{"lsl":68.05,"ctr":68.125,"usl":68.2}}},{"no":11,"car":"","part_no":"55315-L1000","part_name":"","note":"대흥요청","n":5,"mode":"pair","spec":{"short":{"lsl":null,"ctr":null,"usl":66.05},"long":{"lsl":null,"ctr":null,"usl":66.05},"single":{"lsl":null,"ctr":null,"usl":66.05}}},{"no":12,"car":"","part_no":"55481-R0000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":62.05,"ctr":62.125,"usl":62.2},"long":{"lsl":62.05,"ctr":62.125,"usl":62.2},"single":{"lsl":62.05,"ctr":62.125,"usl":62.2}}},{"no":13,"car":"","part_no":"55483-R0000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":62.05,"ctr":62.13,"usl":62.2},"long":{"lsl":62.05,"ctr":62.13,"usl":62.2},"single":{"lsl":62.05,"ctr":62.13,"usl":62.2}}},{"no":14,"car":"","part_no":"55278-L0100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.125,"usl":80.2},"long":{"lsl":80.05,"ctr":80.125,"usl":80.2},"single":{"lsl":80.05,"ctr":80.125,"usl":80.2}}},{"no":15,"car":"","part_no":"55278-L0000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.125,"usl":80.2},"long":{"lsl":80.05,"ctr":80.125,"usl":80.2},"single":{"lsl":80.05,"ctr":80.125,"usl":80.2}}},{"no":16,"car":"","part_no":"55138-L1100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":40.45,"ctr":40.525,"usl":40.6},"long":{"lsl":40.45,"ctr":40.525,"usl":40.6},"single":{"lsl":40.45,"ctr":40.525,"usl":40.6}}},{"no":17,"car":"","part_no":"55278-L1000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.125,"usl":80.2},"long":{"lsl":80.05,"ctr":80.125,"usl":80.2},"single":{"lsl":80.05,"ctr":80.125,"usl":80.2}}},{"no":18,"car":"","part_no":"55278-N1000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.125,"usl":80.2},"long":{"lsl":80.05,"ctr":80.125,"usl":80.2},"single":{"lsl":80.05,"ctr":80.125,"usl":80.2}}},{"no":19,"car":"","part_no":"55278-N1100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.125,"usl":80.2},"long":{"lsl":80.05,"ctr":80.125,"usl":80.2},"single":{"lsl":80.05,"ctr":80.125,"usl":80.2}}},{"no":20,"car":"","part_no":"62845-1G000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":58.05,"ctr":58.13,"usl":58.2},"long":{"lsl":58.05,"ctr":58.13,"usl":58.2},"single":{"lsl":58.05,"ctr":58.13,"usl":58.2}}},{"no":22,"car":"","part_no":"55278-L8100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.13,"usl":80.2},"long":{"lsl":80.05,"ctr":80.13,"usl":80.2},"single":{"lsl":80.05,"ctr":80.13,"usl":80.2}}},{"no":24,"car":"","part_no":"55278-L8000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.13,"usl":80.2},"long":{"lsl":80.05,"ctr":80.13,"usl":80.2},"single":{"lsl":80.05,"ctr":80.13,"usl":80.2}}},{"no":25,"car":"","part_no":"55278-L1100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.125,"usl":80.2},"long":{"lsl":80.05,"ctr":80.125,"usl":80.2},"single":{"lsl":80.05,"ctr":80.125,"usl":80.2}}},{"no":26,"car":"","part_no":"52740-D4500","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":44.05,"ctr":44.125,"usl":44.2},"long":{"lsl":44.05,"ctr":44.125,"usl":44.2},"single":{"lsl":44.05,"ctr":44.125,"usl":44.2}}},{"no":27,"car":"","part_no":"55160-1R000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":70.05,"ctr":70.15,"usl":70.25},"long":{"lsl":70.05,"ctr":70.15,"usl":70.25},"single":{"lsl":70.05,"ctr":70.15,"usl":70.25}}},{"no":null,"car":"","part_no":"55160-1R000","part_name":"","note":"Flange구간","n":5,"mode":"pair","spec":{"short":{"lsl":83.5,"ctr":84,"usl":84.5},"long":{"lsl":83.5,"ctr":84,"usl":84.5},"single":{"lsl":83.5,"ctr":84,"usl":84.5}}},{"no":28,"car":"","part_no":"54584-2B000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":66.05,"ctr":66.15,"usl":66.25},"long":{"lsl":66.05,"ctr":66.15,"usl":66.25},"single":{"lsl":66.05,"ctr":66.15,"usl":66.25}}},{"no":29,"car":"","part_no":"55215-2S000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":49.05,"ctr":49.125,"usl":49.2},"long":{"lsl":49.05,"ctr":49.125,"usl":49.2},"single":{"lsl":49.05,"ctr":49.125,"usl":49.2}}},{"no":30,"car":"","part_no":"55118-3Z700","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":40.05,"ctr":40.125,"usl":40.2},"long":{"lsl":40.05,"ctr":40.125,"usl":40.2},"single":{"lsl":40.05,"ctr":40.125,"usl":40.2}}},{"no":31,"car":"","part_no":"54551-2Y000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":38.05,"ctr":38.125,"usl":38.2},"long":{"lsl":38.05,"ctr":38.125,"usl":38.2},"single":{"lsl":38.05,"ctr":38.125,"usl":38.2}}},{"no":32,"car":"","part_no":"62485-D4100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":44.25,"ctr":44.35,"usl":44.45},"long":{"lsl":44.25,"ctr":44.35,"usl":44.45},"single":{"lsl":44.25,"ctr":44.35,"usl":44.45}}},{"no":33,"car":"","part_no":"55278-L2500","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.125,"usl":80.2},"long":{"lsl":80.05,"ctr":80.125,"usl":80.2},"single":{"lsl":80.05,"ctr":80.125,"usl":80.2}}},{"no":34,"car":"","part_no":"55257-2P000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":44.05,"ctr":44.125,"usl":44.2},"long":{"lsl":44.05,"ctr":44.125,"usl":44.2},"single":{"lsl":44.05,"ctr":44.125,"usl":44.2}}},{"no":35,"car":"","part_no":"55230-C1100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":49.05,"ctr":49.125,"usl":49.2},"long":{"lsl":49.05,"ctr":49.125,"usl":49.2},"single":{"lsl":49.05,"ctr":49.125,"usl":49.2}}},{"no":36,"car":"","part_no":"55253-C5000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":40.05,"ctr":40.125,"usl":40.2},"long":{"lsl":40.05,"ctr":40.125,"usl":40.2},"single":{"lsl":40.05,"ctr":40.125,"usl":40.2}}},{"no":37,"car":"","part_no":"55217-4H000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":53.05,"ctr":53.15,"usl":53.25},"long":{"lsl":53.05,"ctr":53.15,"usl":53.25},"single":{"lsl":53.05,"ctr":53.15,"usl":53.25}}},{"no":38,"car":"","part_no":"55216-4H000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":69.05,"ctr":69.15,"usl":69.25},"long":{"lsl":69.05,"ctr":69.15,"usl":69.25},"single":{"lsl":69.05,"ctr":69.15,"usl":69.25}}},{"no":39,"car":"","part_no":"55216-4H100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":69.05,"ctr":69.15,"usl":69.25},"long":{"lsl":69.05,"ctr":69.15,"usl":69.25},"single":{"lsl":69.05,"ctr":69.15,"usl":69.25}}},{"no":40,"car":"","part_no":"55216-2H000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":44.2,"ctr":44.5,"usl":44.8},"long":{"lsl":44.2,"ctr":44.5,"usl":44.8},"single":{"lsl":44.2,"ctr":44.5,"usl":44.8}}},{"no":41,"car":"","part_no":"54584-S1000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":68.05,"ctr":68.13,"usl":68.2},"long":{"lsl":68.05,"ctr":68.13,"usl":68.2},"single":{"lsl":68.05,"ctr":68.13,"usl":68.2}}},{"no":42,"car":"","part_no":"54584-AA000","part_name":"","note":"대흥요청","n":5,"mode":"pair","spec":{"short":{"lsl":68.05,"ctr":68.08,"usl":68.1},"long":{"lsl":68.05,"ctr":68.08,"usl":68.1},"single":{"lsl":68.05,"ctr":68.08,"usl":68.1}}},{"no":43,"car":"","part_no":"54584-AAAA0","part_name":"","note":"대흥요청","n":5,"mode":"pair","spec":{"short":{"lsl":68.05,"ctr":68.08,"usl":68.1},"long":{"lsl":68.05,"ctr":68.08,"usl":68.1},"single":{"lsl":68.05,"ctr":68.08,"usl":68.1}}},{"no":44,"car":"","part_no":"55218-P8000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":49.85,"ctr":49.93,"usl":50},"long":{"lsl":49.85,"ctr":49.93,"usl":50},"single":{"lsl":49.85,"ctr":49.93,"usl":50}}},{"no":45,"car":"","part_no":"55258-P9000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":48.05,"ctr":48.13,"usl":48.2},"long":{"lsl":48.05,"ctr":48.13,"usl":48.2},"single":{"lsl":48.05,"ctr":48.13,"usl":48.2}}},{"no":46,"car":"","part_no":"54584-F2000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":70.6,"ctr":70.7,"usl":70.8},"long":{"lsl":70.6,"ctr":70.7,"usl":70.8},"single":{"lsl":70.6,"ctr":70.7,"usl":70.8}}},{"no":47,"car":"","part_no":"54584-F2AA0","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":70.6,"ctr":70.7,"usl":70.8},"long":{"lsl":70.6,"ctr":70.7,"usl":70.8},"single":{"lsl":70.6,"ctr":70.7,"usl":70.8}}}],"users":[{"id":"u1","name":"이상협","team":"","salt":"4aa18c9a8739564a","hash":"43b1c0c12411187c029039499b0ed8bf3a79e85bb0b8e8d1f164a05a812b17fa"},{"id":"u2","name":"윤종원","team":"","salt":"29e70f798bf28561","hash":"181d3cc59125b809cf55efcca9903e795b9144d29059c614f4d6fdfe83e16831"},{"id":"u3","name":"손승현","team":"","salt":"d9a6aecf17a16d13","hash":"47b91d9c82df9e8f2cf6f5278050ef01420186cb4c7c24b0a347df5314ebeeda"},{"id":"u4","name":"조이","team":"","salt":"fac4e10ed18cb8d6","hash":"d73daadbb7b6b0edb974425d93fbd258b75b0d591c9b9f6d4139922ddd758e02"},{"id":"u5","name":"소무조","team":"","salt":"22fab67eac3a5fd1","hash":"58645a375cd7e8e4ed4c450f5d12137fd68cefa4a341a977b03f6fbaff800a4f"}],"pin_iter":20000}</script>
+<script id="embeddedMaster" type="application/json">{"schema":"spc-master/1","master_ver":"20261228-0854","created_at":"2026-12-27T23:54:15.257Z","meta":{"doc_no":"DW-8-스웨징-02a","title":"스웨징 작업조건","process":"스웨징","equipment":"자동/반자동 스웨징기","char_name":"스웨징품 외경 / Outer diameter after swaging","rev":"Rev1 2026.01.20"},"items":[{"no":1,"car":"","part_no":"55138-N9100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":40.45,"ctr":40.525,"usl":40.6},"long":{"lsl":40.45,"ctr":40.525,"usl":40.6},"single":{"lsl":40.45,"ctr":40.525,"usl":40.6}}},{"no":2,"car":"","part_no":"55218-L1000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":49.05,"ctr":49.125,"usl":49.2},"long":{"lsl":49.05,"ctr":49.125,"usl":49.2},"single":{"lsl":49.05,"ctr":49.125,"usl":49.2}}},{"no":3,"car":"","part_no":"55138-P2000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":40.05,"ctr":40.125,"usl":40.2},"long":{"lsl":40.05,"ctr":40.125,"usl":40.2},"single":{"lsl":40.05,"ctr":40.125,"usl":40.2}}},{"no":4,"car":"","part_no":"55218-N9100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":44.05,"ctr":44.125,"usl":44.2},"long":{"lsl":44.05,"ctr":44.125,"usl":44.2},"single":{"lsl":44.05,"ctr":44.125,"usl":44.2}}},{"no":5,"car":"","part_no":"55218-N9100","part_name":"","note":"일진향 · 대흥요청","n":5,"mode":"pair","spec":{"short":{"lsl":44,"ctr":44.025,"usl":44.05},"long":{"lsl":44,"ctr":44.025,"usl":44.05},"single":{"lsl":44,"ctr":44.025,"usl":44.05}}},{"no":6,"car":"","part_no":"55138-L1000","part_name":"","note":"대흥요청","n":5,"mode":"pair","spec":{"short":{"lsl":40.61,"ctr":40.62,"usl":40.63},"long":{"lsl":40.61,"ctr":40.62,"usl":40.63},"single":{"lsl":40.61,"ctr":40.62,"usl":40.63}}},{"no":7,"car":"","part_no":"55258-S8000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":40.05,"ctr":40.125,"usl":40.2},"long":{"lsl":40.05,"ctr":40.125,"usl":40.2},"single":{"lsl":40.05,"ctr":40.125,"usl":40.2}}},{"no":8,"car":"","part_no":"55138-S8000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":40.05,"ctr":40.125,"usl":40.2},"long":{"lsl":40.05,"ctr":40.125,"usl":40.2},"single":{"lsl":40.05,"ctr":40.125,"usl":40.2}}},{"no":9,"car":"","part_no":"55217-F2AA0","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":40.05,"ctr":40.125,"usl":40.2},"long":{"lsl":40.05,"ctr":40.125,"usl":40.2},"single":{"lsl":40.05,"ctr":40.125,"usl":40.2}}},{"no":10,"car":"","part_no":"54584-AT000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":68.05,"ctr":68.125,"usl":68.2},"long":{"lsl":68.05,"ctr":68.125,"usl":68.2},"single":{"lsl":68.05,"ctr":68.125,"usl":68.2}}},{"no":11,"car":"","part_no":"55315-L1000","part_name":"","note":"대흥요청","n":5,"mode":"pair","spec":{"short":{"lsl":null,"ctr":null,"usl":66.05},"long":{"lsl":null,"ctr":null,"usl":66.05},"single":{"lsl":null,"ctr":null,"usl":66.05}}},{"no":12,"car":"","part_no":"55481-R0000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":62.05,"ctr":62.125,"usl":62.2},"long":{"lsl":62.05,"ctr":62.125,"usl":62.2},"single":{"lsl":62.05,"ctr":62.125,"usl":62.2}}},{"no":13,"car":"","part_no":"55483-R0000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":62.05,"ctr":62.13,"usl":62.2},"long":{"lsl":62.05,"ctr":62.13,"usl":62.2},"single":{"lsl":62.05,"ctr":62.13,"usl":62.2}}},{"no":14,"car":"","part_no":"55278-L0100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.125,"usl":80.2},"long":{"lsl":80.05,"ctr":80.125,"usl":80.2},"single":{"lsl":80.05,"ctr":80.125,"usl":80.2}}},{"no":15,"car":"","part_no":"55278-L0000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.125,"usl":80.2},"long":{"lsl":80.05,"ctr":80.125,"usl":80.2},"single":{"lsl":80.05,"ctr":80.125,"usl":80.2}}},{"no":16,"car":"","part_no":"55138-L1100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":40.45,"ctr":40.525,"usl":40.6},"long":{"lsl":40.45,"ctr":40.525,"usl":40.6},"single":{"lsl":40.45,"ctr":40.525,"usl":40.6}}},{"no":17,"car":"","part_no":"55278-L1000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.125,"usl":80.2},"long":{"lsl":80.05,"ctr":80.125,"usl":80.2},"single":{"lsl":80.05,"ctr":80.125,"usl":80.2}}},{"no":18,"car":"","part_no":"55278-N1000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.125,"usl":80.2},"long":{"lsl":80.05,"ctr":80.125,"usl":80.2},"single":{"lsl":80.05,"ctr":80.125,"usl":80.2}}},{"no":19,"car":"","part_no":"55278-N1100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.125,"usl":80.2},"long":{"lsl":80.05,"ctr":80.125,"usl":80.2},"single":{"lsl":80.05,"ctr":80.125,"usl":80.2}}},{"no":20,"car":"","part_no":"62845-1G000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":58.05,"ctr":58.13,"usl":58.2},"long":{"lsl":58.05,"ctr":58.13,"usl":58.2},"single":{"lsl":58.05,"ctr":58.13,"usl":58.2}}},{"no":22,"car":"","part_no":"55278-L8100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.13,"usl":80.2},"long":{"lsl":80.05,"ctr":80.13,"usl":80.2},"single":{"lsl":80.05,"ctr":80.13,"usl":80.2}}},{"no":24,"car":"","part_no":"55278-L8000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.13,"usl":80.2},"long":{"lsl":80.05,"ctr":80.13,"usl":80.2},"single":{"lsl":80.05,"ctr":80.13,"usl":80.2}}},{"no":25,"car":"","part_no":"55278-L1100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.125,"usl":80.2},"long":{"lsl":80.05,"ctr":80.125,"usl":80.2},"single":{"lsl":80.05,"ctr":80.125,"usl":80.2}}},{"no":26,"car":"","part_no":"52740-D4500","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":44.05,"ctr":44.125,"usl":44.2},"long":{"lsl":44.05,"ctr":44.125,"usl":44.2},"single":{"lsl":44.05,"ctr":44.125,"usl":44.2}}},{"no":27,"car":"","part_no":"55160-1R000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":70.05,"ctr":70.15,"usl":70.25},"long":{"lsl":70.05,"ctr":70.15,"usl":70.25},"single":{"lsl":70.05,"ctr":70.15,"usl":70.25}}},{"no":null,"car":"","part_no":"55160-1R000","part_name":"","note":"Flange구간","n":5,"mode":"pair","spec":{"short":{"lsl":83.5,"ctr":84,"usl":84.5},"long":{"lsl":83.5,"ctr":84,"usl":84.5},"single":{"lsl":83.5,"ctr":84,"usl":84.5}}},{"no":28,"car":"","part_no":"54584-2B000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":66.05,"ctr":66.15,"usl":66.25},"long":{"lsl":66.05,"ctr":66.15,"usl":66.25},"single":{"lsl":66.05,"ctr":66.15,"usl":66.25}}},{"no":29,"car":"","part_no":"55215-2S000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":49.05,"ctr":49.125,"usl":49.2},"long":{"lsl":49.05,"ctr":49.125,"usl":49.2},"single":{"lsl":49.05,"ctr":49.125,"usl":49.2}}},{"no":30,"car":"","part_no":"55118-3Z700","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":40.05,"ctr":40.125,"usl":40.2},"long":{"lsl":40.05,"ctr":40.125,"usl":40.2},"single":{"lsl":40.05,"ctr":40.125,"usl":40.2}}},{"no":31,"car":"","part_no":"54551-2Y000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":38.05,"ctr":38.125,"usl":38.2},"long":{"lsl":38.05,"ctr":38.125,"usl":38.2},"single":{"lsl":38.05,"ctr":38.125,"usl":38.2}}},{"no":32,"car":"","part_no":"62485-D4100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":44.25,"ctr":44.35,"usl":44.45},"long":{"lsl":44.25,"ctr":44.35,"usl":44.45},"single":{"lsl":44.25,"ctr":44.35,"usl":44.45}}},{"no":33,"car":"","part_no":"55278-L2500","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":80.05,"ctr":80.125,"usl":80.2},"long":{"lsl":80.05,"ctr":80.125,"usl":80.2},"single":{"lsl":80.05,"ctr":80.125,"usl":80.2}}},{"no":34,"car":"","part_no":"55257-2P000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":44.05,"ctr":44.125,"usl":44.2},"long":{"lsl":44.05,"ctr":44.125,"usl":44.2},"single":{"lsl":44.05,"ctr":44.125,"usl":44.2}}},{"no":35,"car":"","part_no":"55230-C1100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":49.05,"ctr":49.125,"usl":49.2},"long":{"lsl":49.05,"ctr":49.125,"usl":49.2},"single":{"lsl":49.05,"ctr":49.125,"usl":49.2}}},{"no":36,"car":"","part_no":"55253-C5000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":40.05,"ctr":40.125,"usl":40.2},"long":{"lsl":40.05,"ctr":40.125,"usl":40.2},"single":{"lsl":40.05,"ctr":40.125,"usl":40.2}}},{"no":37,"car":"","part_no":"55217-4H000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":53.05,"ctr":53.15,"usl":53.25},"long":{"lsl":53.05,"ctr":53.15,"usl":53.25},"single":{"lsl":53.05,"ctr":53.15,"usl":53.25}}},{"no":38,"car":"","part_no":"55216-4H000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":69.05,"ctr":69.15,"usl":69.25},"long":{"lsl":69.05,"ctr":69.15,"usl":69.25},"single":{"lsl":69.05,"ctr":69.15,"usl":69.25}}},{"no":39,"car":"","part_no":"55216-4H100","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":69.05,"ctr":69.15,"usl":69.25},"long":{"lsl":69.05,"ctr":69.15,"usl":69.25},"single":{"lsl":69.05,"ctr":69.15,"usl":69.25}}},{"no":40,"car":"","part_no":"55216-2H000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":44.2,"ctr":44.5,"usl":44.8},"long":{"lsl":44.2,"ctr":44.5,"usl":44.8},"single":{"lsl":44.2,"ctr":44.5,"usl":44.8}}},{"no":41,"car":"","part_no":"54584-S1000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":68.05,"ctr":68.13,"usl":68.2},"long":{"lsl":68.05,"ctr":68.13,"usl":68.2},"single":{"lsl":68.05,"ctr":68.13,"usl":68.2}}},{"no":42,"car":"","part_no":"54584-AA000","part_name":"","note":"대흥요청","n":5,"mode":"pair","spec":{"short":{"lsl":68.05,"ctr":68.08,"usl":68.1},"long":{"lsl":68.05,"ctr":68.08,"usl":68.1},"single":{"lsl":68.05,"ctr":68.08,"usl":68.1}}},{"no":43,"car":"","part_no":"54584-AAAA0","part_name":"","note":"대흥요청","n":5,"mode":"pair","spec":{"short":{"lsl":68.05,"ctr":68.08,"usl":68.1},"long":{"lsl":68.05,"ctr":68.08,"usl":68.1},"single":{"lsl":68.05,"ctr":68.08,"usl":68.1}}},{"no":44,"car":"","part_no":"55218-P8000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":49.85,"ctr":49.93,"usl":50},"long":{"lsl":49.85,"ctr":49.93,"usl":50},"single":{"lsl":49.85,"ctr":49.93,"usl":50}}},{"no":45,"car":"","part_no":"55258-P9000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":48.05,"ctr":48.13,"usl":48.2},"long":{"lsl":48.05,"ctr":48.13,"usl":48.2},"single":{"lsl":48.05,"ctr":48.13,"usl":48.2}}},{"no":46,"car":"","part_no":"54584-F2000","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":70.6,"ctr":70.7,"usl":70.8},"long":{"lsl":70.6,"ctr":70.7,"usl":70.8},"single":{"lsl":70.6,"ctr":70.7,"usl":70.8}}},{"no":47,"car":"","part_no":"54584-F2AA0","part_name":"","note":"","n":5,"mode":"pair","spec":{"short":{"lsl":70.6,"ctr":70.7,"usl":70.8},"long":{"lsl":70.6,"ctr":70.7,"usl":70.8},"single":{"lsl":70.6,"ctr":70.7,"usl":70.8}}}],"users":[{"id":"u1","name":"이상협","team":"","salt":"fde14d5eddd10956","hash":"0e6d068360b9573cd627b300613add83e22bce9b2d5073d0a6354d9dd7674b15"},{"id":"u2","name":"윤종원","team":"","salt":"eb311335e1a6cf7e","hash":"c3e3c06977c57f91ab1d2c9a739626365dac45af1cb4a0445da7991386a98319"},{"id":"u3","name":"손승현","team":"","salt":"78379e7e95f1205d","hash":"65d24d739a860a403360b9aa0090b2a78cc87308f164d98a45562fde7d853900"},{"id":"u4","name":"조이","team":"","salt":"d6f58633c312305c","hash":"8660dded4ce14b1fca8546be9ac20038e30ab0fb8b2508e8a7ec20d903a6e1b5"},{"id":"u5","name":"소무조","team":"","salt":"340e8d26cdeafb59","hash":"9460b82b7d61ffaafccf68a9084e6d075544187a02bf7beccefb368a25f48320"}],"pin_iter":20000}</script>
 <script>
 /* ==========================================================
    순수 함수 (음성 숫자 변환 · 명령 · 통계) — 테스트 대상
@@ -391,8 +436,11 @@ function sanitizeName(s){ return String(s||'').replace(/[^\p{L}\p{N} ._-]/gu,'')
 ========================================================== */
 const KEY='spc_input_v1', DKEY='spc_input_draft_v1';
 const DEFAULT_ITEM={car:'',part_no:'(품목 미지정)',part_name:'',n:5,mode:'pair',spec:{}};
-let S={auth:null,pinFail:{n:0,until:0},settings:{team:'A',operator:'',device:'',voiceLang:'ko-KR',handsFree:false,tts:false,autoBackup:false},master:null,records:[],lastItem:0};
-let cur={itemIdx:0,mode:'pair',vals:[],active:0,memo:{purpose:'',remark:'',concl:''}};
+let S={reports:[],repParts:[],gauges:[],auth:null,pinFail:{n:0,until:0},settings:{team:'A',operator:'',device:'',voiceLang:'ko-KR',handsFree:false,tts:false,autoBackup:false},master:null,records:[],lastItem:0};
+let curSpc={itemIdx:0,mode:'pair',vals:[],active:0,memo:{purpose:'',remark:'',concl:''}};
+const newRepInfo=()=>({src:'new',part_no:'',part_name:'',car:'',cust:'',lsl:null,ctr:null,usl:null,method:'range',gauge:'',gaugeNo:'',basis:'indiv',baseSpec:null});
+let curRep={itemIdx:0,mode:'pair',vals:[],active:0,memo:{purpose:'',remark:'',concl:''},n:5,nFor:0,rep:newRepInfo()};
+let kind='spc', cur=curSpc;
 let storageOK=true, filterMode='all';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -400,17 +448,19 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function loadState(){
   try{
     const raw=localStorage.getItem(KEY);
-    if(raw){ const o=JSON.parse(raw); S.settings=Object.assign(S.settings,o.settings||{}); S.master=o.master||null; S.records=o.records||[]; S.lastItem=o.lastItem||0; S.auth=o.auth||null; S.pinFail=o.pinFail||{n:0,until:0}; }
+    if(raw){ const o=JSON.parse(raw); S.settings=Object.assign(S.settings,o.settings||{}); S.master=o.master||null; S.records=o.records||[]; S.lastItem=o.lastItem||0; S.auth=o.auth||null; S.pinFail=o.pinFail||{n:0,until:0}; S.reports=o.reports||[]; S.repParts=o.repParts||[]; S.gauges=o.gauges||[]; }
     const d=localStorage.getItem(DKEY);
-    if(d){ const dd=JSON.parse(d); if(dd&&Array.isArray(dd.vals)) cur=Object.assign(cur,dd); }
+    if(d){ const dd=JSON.parse(d);
+      if(dd&&dd.spc){ Object.assign(curSpc,dd.spc); if(dd.rep&&dd.rep.rep) Object.assign(curRep,dd.rep); kind=dd.kind==='rep'?'rep':'spc'; cur=kind==='rep'?curRep:curSpc; }
+      else if(dd&&Array.isArray(dd.vals)) Object.assign(curSpc,dd); }
   }catch(e){ storageOK=false; }
   if(!S.settings.device){ S.settings.device='D'+Math.random().toString(16).slice(2,6).toUpperCase(); persist(); }
 }
 function persist(){
-  try{ localStorage.setItem(KEY,JSON.stringify({settings:S.settings,master:S.master,records:S.records,lastItem:S.lastItem,auth:S.auth,pinFail:S.pinFail})); }
+  try{ localStorage.setItem(KEY,JSON.stringify({settings:S.settings,master:S.master,records:S.records,lastItem:S.lastItem,auth:S.auth,pinFail:S.pinFail,reports:S.reports,repParts:S.repParts,gauges:S.gauges})); }
   catch(e){ storageOK=false; renderBanner(); }
 }
-function persistDraft(){ try{ localStorage.setItem(DKEY,JSON.stringify(cur)); }catch(e){} }
+function persistDraft(){ try{ localStorage.setItem(DKEY,JSON.stringify({kind,spc:curSpc,rep:curRep})); }catch(e){} }
 /* 앱 자체 확인창: 브라우저 기본 confirm/alert는 휴대폰·카톡 브라우저에서 막혀 저장이 취소되는 일이 있어 사용하지 않음 */
 function dlg(msg,o){ o=o||{}; return new Promise(res=>{
   $('dlgMsg').textContent=msg; const ta=$('dlgTxt'); ta.style.display=o.text?'block':'none'; if(o.text) ta.value=o.text;
@@ -425,7 +475,9 @@ function toast(msg,ms){ const t=$('toast'); t.textContent=msg; t.style.display='
    품목 / 현재 입력 상태
 ========================================================== */
 const items=()=> (S.master&&S.master.items&&S.master.items.length)?S.master.items:[DEFAULT_ITEM];
-const curItem=()=> items()[cur.itemIdx]||items()[0];
+function repItem(){ const r=curRep.rep; return {no:'',car:r.car||'',part_no:r.part_no||'',part_name:r.part_name||'',note:'',n:curRep.n||5,mode:curRep.mode,spec:{single:{lsl:r.lsl,ctr:r.ctr,usl:r.usl}}}; }
+const curItem=()=> kind==='rep'?repItem():(items()[cur.itemIdx]||items()[0]);
+const repAvg=()=>kind==='rep'&&cur.mode==='single'&&cur.rep.basis==='avg';
 const nOf=()=> (cur.n&&cur.nFor===cur.itemIdx)?cur.n:curItem().n;
 function setN(n){
   n=Math.max(1,Math.min(10,n)); if(n===nOf()) return;
@@ -476,6 +528,7 @@ function computeStats(){
   const bad=x=>Number.isFinite(x)&&specJudge(x,spec)&&specJudge(x,spec)!=='OK';
   if(cur.mode==='pair') out.x.forEach((x,i)=>{ if(bad(x)) out.ng.push(i); });      /* 평균값 기준: 점(군 내 i번째) 인덱스 */
   else out.x.forEach((x,i)=>{ if(bad(x)) out.ng.push(i); });
+  if(repAvg()){ out.ng=(Number.isFinite(out.xbar)&&out.complete&&bad(out.xbar))?[0]:[]; }
   return out;
 }
 const f4=x=>Number.isFinite(x)?x.toFixed(4):'-';
@@ -491,6 +544,11 @@ function renderBanner(){
 }
 const itemLabel=it=>`${(it.no!==null&&it.no!==undefined&&it.no!=='')?it.no+'. ':''}${[it.car,it.part_no,it.part_name].filter(Boolean).join(' / ')}${it.note?' ['+it.note+']':''}`;
 function renderItemSelect(){
+  if(kind==='rep'){
+    const ps=(S.repParts||[]);
+    $('selItem').innerHTML='<option value="new">✎ 직접 입력</option>'+ps.map((q,i)=>`<option value="p:${i}">${esc(q.part_no+(q.part_name?' / '+q.part_name:''))} (직접입력)</option>`).join('')+items().map((it,i)=>`<option value="i:${i}">${esc(itemLabel(it))}</option>`).join('');
+    $('selItem').value=cur.rep.src||'new'; if($('selItem').value!==(cur.rep.src||'new')) $('selItem').value='new'; return;
+  }
   $('selItem').innerHTML=items().map((it,i)=>`<option value="${i}" ${i===cur.itemIdx?'selected':''}>${esc(itemLabel(it))}</option>`).join('');
 }
 const decimalsOf=x=>(String(x).split('.')[1]||'').length;
@@ -502,7 +560,20 @@ function specCells(sp){
   const f=v=>v==null?'-':Number(v).toFixed(dec);
   return `<td>${f(sp.lsl)}</td><td class="ctr">${f(sp.ctr)}</td><td>${f(sp.usl)}</td>`;
 }
+function repSpecEdited(){ const r=cur.rep; return !!r.baseSpec&&!(r.baseSpec.lsl===r.lsl&&r.baseSpec.ctr===r.ctr&&r.baseSpec.usl===r.usl); }
+function renderRepInfo(){
+  const r=cur.rep, it=curItem();
+  const sp=avgSpecOf(it), lab=cur.mode==='pair'?'평균 규격':'측정값 규격';
+  $('itemInfo').className='info repinfo';
+  $('itemInfo').innerHTML=
+    `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><div><span class="pn">${esc(r.part_no||'(품번을 입력하세요)')}</span>${repSpecEdited()?'<span class="tg">규격 수정됨</span>':''}</div><button class="ghost sm" id="btnRepEdit" style="padding:4px 9px">✎ 정보·규격 수정</button></div>`+
+    `<div class="meta">${[r.car,r.part_name,r.cust].filter(Boolean).map(esc).join(' / ')||'품명·차종·고객 미입력'}</div>`+
+    `<table><tr><th></th><th>하한</th><th>중심</th><th>상한</th></tr><tr><td class="lb">${lab}</td>${specCells(sp)}</tr></table>`+
+    `<div class="meta" style="margin-top:3px">측정기: ${r.gauge?'<b>'+esc(r.gauge)+'</b>':'미입력'}${r.gaugeNo?' · 등록번호 <b>'+esc(r.gaugeNo)+'</b>':''}</div>`;
+}
 function renderItemInfo(){
+  if(kind==='rep'){ renderRepInfo(); return; }
+  $('itemInfo').className='info';
   const it=curItem(), sp=it.spec||{}, m=(S.master&&S.master.meta)||{};
   const rows=[[cur.mode==='pair'?'평균 규격':'규격',avgSpecOf(it)]];
   $('itemInfo').innerHTML=
@@ -516,12 +587,16 @@ function renderInput(){
   $('whoChip').textContent=`${S.settings.team}조 · ${S.settings.operator||'작성자 미입력'}`;
   $('nVal').textContent='n='+n;
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===cur.mode));
+  document.querySelectorAll('#kindSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===kind));
+  $('basisRow').style.display=(kind==='rep'&&cur.mode==='single')?'':'none';
+  document.querySelectorAll('#basisSeg button').forEach(b=>b.classList.toggle('on',b.dataset.b===((kind==='rep'&&cur.rep.basis)||'indiv')));
+  $('btnSave').textContent=kind==='rep'?'성적서 발행':'저장';
   renderItemInfo();
   const st=computeStats();
   let h='<table class="grid">';
   const cellHtml=(i)=>{
     const v=cur.vals[i], x=num(v);
-    const bad=cur.mode==='single'&&Number.isFinite(x)&&specJudge(x,specOf(i))&&specJudge(x,specOf(i))!=='OK';
+    const bad=cur.mode==='single'&&!repAvg()&&Number.isFinite(x)&&specJudge(x,specOf(i))&&specJudge(x,specOf(i))!=='OK';
     return `<div class="cell ${i===cur.active?'active':''} ${bad?'ng':''} ${v===''?'empty':''}" data-i="${i}">${v===''?esc(fieldLabel(i)):esc(v)}</div>`;
   };
   if(cur.mode==='pair'){
@@ -534,7 +609,11 @@ function renderInput(){
   h+='</table>';
   $('fields').innerHTML=h;
   const judge=!st.complete?'<span class="chip mut">입력 중</span>':(st.ng.length?`<span class="chip ng">NG ${st.ng.length}</span>`:'<span class="chip ok">OK</span>');
-  $('sum').className='sum'+(cur.mode==='pair'?'':' p3');
+  $('sum').className='sum'+(cur.mode==='pair'&&kind!=='rep'?'':' p3');
+  if(kind==='rep'){
+    const units=repAvg()?(st.complete?1:0):st.x.filter(Number.isFinite).length, fail=st.ng.length;
+    $('sum').innerHTML=`<div><div class="k">${repAvg()?'평균 합격':(cur.mode==='pair'?'평균 합격':'합격')}</div><div class="v" style="color:var(--ok)">${Math.max(0,units-fail)}</div></div><div><div class="k">${cur.mode==='pair'?'평균 불합격':'불합격'}</div><div class="v" style="color:${fail?'var(--ng)':'inherit'}">${fail}</div></div><div><div class="k">종합</div><div class="v">${judge}</div></div>`;
+  } else
   $('sum').innerHTML=
     (cur.mode==='pair'?`<div><div class="k">단경 평균</div><div class="v">${f4(st.sMean)}</div></div><div><div class="k">장경 평균</div><div class="v">${f4(st.lMean)}</div></div>`:'')+
     `<div><div class="k">군 평균 X̄</div><div class="v">${f4(st.xbar)}</div></div><div><div class="k">범위 R</div><div class="v">${f4(st.R)}</div></div><div><div class="k">규격 판정</div><div class="v">${judge}</div></div>`;
@@ -812,7 +891,7 @@ async function runEnv(){
 function showView(id){
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===id));
-  if(id==='viewRecords') renderRecords();
+  if(id==='viewRecords'){ renderRecords(); renderRepHist(); }
 }
 function renderSettings(){
   document.querySelectorAll('#teamSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.settings.team));
@@ -821,10 +900,11 @@ function renderSettings(){
   $('optBackup').checked=!!S.settings.autoBackup;
   renderMasterInfo();
 }
-function renderAll(){ renderBanner(); renderItemSelect(); renderInput(); renderRecords(); renderSettings(); }
+function renderAll(){ renderBanner(); renderItemSelect(); renderInput(); renderRecords(); renderRepHist(); renderSettings(); }
 
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.v)));
 $('selItem').addEventListener('change',async e=>{
+  if(kind==='rep'){ repPick(e.target.value); return; }
   const nv=Number(e.target.value);
   if(anyFilled()&&!(await dlg('입력 중인 값이 있습니다. 품목을 바꾸면 지워집니다. 계속할까요?'))){ renderItemSelect(); return; }
   cur.itemIdx=nv; cur.n=null; cur.mode=curItem().mode; resetVals(); renderItemSelect(); renderInput();
@@ -844,7 +924,7 @@ $('memoDone').addEventListener('click',closeMemo);
 $('memoClear').addEventListener('click',()=>{ ['Purpose','Remark','Concl'].forEach(k=>{ $('memo'+k).value=''; $('cnt'+k).textContent='0/100'; }); });
 ['Purpose','Remark','Concl'].forEach(k=>$('memo'+k).addEventListener('input',()=>{ $('cnt'+k).textContent=$('memo'+k).value.length+'/100'; }));
 $('memoSheet').addEventListener('click',e=>{ if(e.target.id==='memoSheet') closeMemo(); });
-$('btnSave').addEventListener('click',saveRecord);
+$('btnSave').addEventListener('click',()=>{ if(kind==='rep') publishReport(); else saveRecord(); });
 
 $('btnShare').addEventListener('click',shareUnsent);
 $('btnCopy').addEventListener('click',copyUnsent);
@@ -884,6 +964,229 @@ fitHeight(); window.addEventListener('resize',fitHeight); window.addEventListene
 
 /* 시계 */
 setInterval(()=>{ const d=new Date(); $('clock').innerHTML=`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}<br/>${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`; },500);
+
+/* ==========================================================
+   측정성적서 (SPC 기록과 분리 저장)
+========================================================== */
+const fnum=s=>{ const x=String(s==null?'':s).trim().replace(/,/g,''); return /^-?(\d+\.?\d*|\.\d+)$/.test(x)?Number(x):null; };
+const nz=x=>(x===''||x==null)?null:x;
+function setKind(k){
+  if(k===kind) return; kind=k; cur=(k==='rep'?curRep:curSpc);
+  persistDraft(); renderItemSelect(); renderInput();
+  if(k==='rep'&&!cur.rep.part_no) openRepSheet();
+}
+async function repPick(v){
+  if(anyFilled()&&!(await dlg('입력 중인 값이 있습니다. 품번을 바꾸면 지워집니다. 계속할까요?'))){ renderItemSelect(); return; }
+  const r=cur.rep, keep={gauge:r.gauge,gaugeNo:r.gaugeNo,basis:r.basis};
+  let ni=newRepInfo();
+  if(v.startsWith('i:')){ const it=items()[Number(v.slice(2))]; if(!it){ renderItemSelect(); return; } const sp=avgSpecOf(it);
+    Object.assign(ni,{src:v,part_no:it.part_no||'',part_name:it.part_name||'',car:it.car||'',lsl:nz(sp.lsl),ctr:nz(sp.ctr),usl:nz(sp.usl)}); ni.baseSpec={lsl:ni.lsl,ctr:ni.ctr,usl:ni.usl}; cur.mode=it.mode==='single'?'single':'pair'; }
+  else if(v.startsWith('p:')){ const q=(S.repParts||[])[Number(v.slice(2))]; if(!q){ renderItemSelect(); return; }
+    Object.assign(ni,{src:v,part_no:q.part_no,part_name:q.part_name||'',car:q.car||'',cust:q.cust||'',lsl:q.lsl,ctr:q.ctr,usl:q.usl}); cur.mode=q.mode==='single'?'single':'pair'; }
+  Object.assign(ni,keep); cur.rep=ni; cur.n=cur.n||5; cur.nFor=cur.itemIdx; resetVals(); renderItemSelect(); renderInput();
+  if(v==='new') openRepSheet();
+}
+let sheetMode='pair', sheetMethod='range';
+function openRepSheet(){
+  const r=cur.rep; sheetMode=cur.mode; sheetMethod=r.method||'range';
+  $('rPart').value=r.part_no; $('rName').value=r.part_name; $('rCar').value=r.car; $('rCust').value=r.cust;
+  $('rLsl').value=r.lsl==null?'':r.lsl; $('rCtr').value=r.ctr==null?'':r.ctr; $('rUsl').value=r.usl==null?'':r.usl;
+  if(r.lsl!=null&&r.usl!=null){ const c=(r.lsl+r.usl)/2; $('rTc').value=round(c,6); $('rTt').value=round((r.usl-r.lsl)/2,6); } else { $('rTc').value=''; $('rTt').value=''; }
+  $('rGauge').value=r.gauge; $('rGaugeNo').value=r.gaugeNo;
+  $('rGaugePick').innerHTML='<option value="">저장된 측정기에서 선택</option>'+(S.gauges||[]).map((g,i)=>`<option value="${i}">${esc(g.name+(g.no?' / '+g.no:''))}</option>`).join('');
+  syncRepSheet(); $('repSheet').classList.add('on'); setTimeout(()=>{ if(!r.part_no) $('rPart').focus(); },50);
+}
+function readSheetSpec(){
+  if(sheetMethod==='tol'){ const c=fnum($('rTc').value), d=fnum($('rTt').value); if(c==null||d==null||d<0) return null; return {lsl:round(c-d,6),ctr:round(c,6),usl:round(c+d,6)}; }
+  const a=fnum($('rLsl').value), b=fnum($('rUsl').value), c=fnum($('rCtr').value);
+  if(a==null&&b==null) return null; return {lsl:a,ctr:c!=null?c:(a!=null&&b!=null?round((a+b)/2,6):null),usl:b};
+}
+function syncRepSheet(){
+  document.querySelectorAll('#rModeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===sheetMode));
+  document.querySelectorAll('#rMethodSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===sheetMethod));
+  $('rRange').style.display=sheetMethod==='range'?'':'none'; $('rTol').style.display=sheetMethod==='tol'?'':'none';
+  $('rSpecTitle').textContent=sheetMode==='pair'?'평균 규격 (단경+장경)/2':'측정값 규격';
+  const sp=readSheetSpec(); $('rPrev').textContent=sp?`적용 규격: ${sp.lsl==null?'-':sp.lsl} ~ ${sp.usl==null?'-':sp.usl}${sp.ctr!=null?' (중심 '+sp.ctr+')':''}`:'규격을 입력하세요 (하한·상한 중 하나 이상)';
+}
+async function applyRepSheet(){
+  const r=cur.rep, pn=$('rPart').value.trim(); if(!pn){ toast('품번을 입력하세요'); return; }
+  const sp=readSheetSpec(); if(!sp){ toast('규격(하한·상한 중 하나 이상)을 입력하세요'); return; }
+  if(sp.lsl!=null&&sp.usl!=null&&sp.lsl>sp.usl){ toast('하한이 상한보다 큽니다'); return; }
+  const modeChg=sheetMode!==cur.mode;
+  if(modeChg&&anyFilled()&&!(await dlg('측정 항목 구분을 바꾸면 입력 중인 값이 지워집니다. 계속할까요?'))) return;
+  const wasNew=!r.part_no||r.src==='new';
+  Object.assign(r,{part_no:pn,part_name:$('rName').value.trim(),car:$('rCar').value.trim(),cust:$('rCust').value.trim(),lsl:sp.lsl,ctr:sp.ctr,usl:sp.usl,method:sheetMethod,gauge:$('rGauge').value.trim(),gaugeNo:$('rGaugeNo').value.trim()});
+  if(modeChg){ cur.mode=sheetMode; resetVals(); }
+  if(r.src==='new'||String(r.src).startsWith('p:')){
+    S.repParts=S.repParts||[]; const q={part_no:pn,part_name:r.part_name,car:r.car,cust:r.cust,lsl:r.lsl,ctr:r.ctr,usl:r.usl,mode:cur.mode};
+    const k=S.repParts.findIndex(x=>x.part_no===pn); if(k>=0) S.repParts[k]=q; else S.repParts.unshift(q); S.repParts=S.repParts.slice(0,40);
+    r.src='p:'+S.repParts.findIndex(x=>x.part_no===pn);
+  }
+  if(r.gauge){ S.gauges=S.gauges||[]; const g={name:r.gauge,no:r.gaugeNo}; const k=S.gauges.findIndex(x=>x.name===g.name&&x.no===g.no); if(k<0) S.gauges.unshift(g); S.gauges=S.gauges.slice(0,30); }
+  persist(); persistDraft(); $('repSheet').classList.remove('on'); renderItemSelect(); renderInput();
+}
+const repDecOf=rp=>{ let d=2; [rp.spec.lsl,rp.spec.ctr,rp.spec.usl].forEach(x=>{ if(x!=null) d=Math.max(d,decimalsOf(x)); }); rp.vals.forEach(x=>{ d=Math.max(d,decimalsOf(x)); }); return Math.min(d,4); };
+const fx=(x,d)=>Number.isFinite(x)?x.toFixed(d):'-';
+const specTxt=(sp,d)=>(sp.lsl!=null&&sp.usl!=null)?fx(sp.lsl,d)+'~'+fx(sp.usl,d):(sp.lsl!=null?'≥'+fx(sp.lsl,d):(sp.usl!=null?'≤'+fx(sp.usl,d):'-'));
+function repCalc(rp){
+  const sp=rp.spec, d=repDecOf(rp), v=rp.vals, n=rp.n;
+  const why=x=>(sp.lsl!=null&&x<sp.lsl)?'하한 미달':((sp.usl!=null&&x>sp.usl)?'상한 초과':'');
+  const jd=x=>why(x)?'NG':'OK';
+  const rows=[], avgB=rp.mode==='single'&&rp.basis==='avg';
+  for(let i=0;i<n;i++){
+    if(rp.mode==='pair'){ const s=v[2*i], l=v[2*i+1], x=(s+l)/2; rows.push({s,l,x,j:jd(x),w:why(x)}); }
+    else rows.push({x:v[i],j:avgB?null:jd(v[i]),w:avgB?'':why(v[i])});
+  }
+  const xs=rows.map(r=>r.x), xbar=xs.reduce((a,b)=>a+b,0)/xs.length;
+  const sM=rp.mode==='pair'?rows.reduce((a,r)=>a+r.s,0)/n:null, lM=rp.mode==='pair'?rows.reduce((a,r)=>a+r.l,0)/n:null;
+  const aj=jd(xbar), aw=why(xbar);
+  let ng=0, desc=[];
+  if(avgB){ if(aj==='NG'){ ng=1; desc.push('평균 '+aw); } }
+  else rows.forEach((r,i)=>{ if(r.j==='NG'){ ng++; desc.push(`No.${i+1}${rp.mode==='pair'?' 평균':''} ${r.w}`); } });
+  return {dec:d,rows,xbar,sM,lM,min:Math.min(...xs),max:Math.max(...xs),aj,aw,avgB,ng,desc:desc.join(', '),final:ng?'NG':'OK'};
+}
+const repBasisTxt=rp=>(rp.mode==='pair'||rp.basis==='avg')?'평균':'개별값';
+const repSpecLabel=rp=>rp.mode==='pair'?'평균':'측정값';
+function buildRepText(rp){
+  const c=repCalc(rp), d=c.dec, f=x=>fx(x,d), L=[];
+  L.push(`◆ 측정성적서 · ${rp.no}`);
+  L.push('품번: '+safeTxt(rp.part_no)+(rp.part_name?' ('+safeTxt(rp.part_name)+')':''));
+  if(rp.car) L.push('차종: '+safeTxt(rp.car)); if(rp.cust) L.push('고객: '+safeTxt(rp.cust));
+  L.push(`측정일: ${rp.date} ${rp.time.slice(0,5)}`);
+  L.push('측정자: '+((rp.team?rp.team+'조 ':'')+safeTxt(rp.operator||'')).trim());
+  if(rp.gauge||rp.gaugeNo) L.push('측정기: '+[safeTxt(rp.gauge),safeTxt(rp.gaugeNo)].filter(Boolean).join(' / '));
+  L.push('판정기준: '+repBasisTxt(rp));
+  L.push(`규격: ${repSpecLabel(rp)} ${specTxt(rp.spec,d)}${rp.specEdited?' (규격 수정됨)':''}`);
+  c.rows.forEach((r,i)=>{
+    if(rp.mode==='pair'){ L.push(`[${i+1}] 단경 ${f(r.s)} · 장경 ${f(r.l)}`); L.push(`    평균 ${f(r.x)} ${r.j}`); }
+    else L.push(`[${i+1}] ${f(r.x)}${r.j?' '+r.j:''}`);
+  });
+  if(rp.mode==='pair') L.push(`전체평균: 단경 ${f(c.sM)} · 장경 ${f(c.lM)}`);
+  else L.push(`평균: ${f(c.xbar)}${c.avgB?' '+c.aj:''}`);
+  L.push(`종합판정: ${c.ng?'불합격 ('+(rp.mode==='pair'||c.avgB?'평균 ':'')+'NG '+c.ng+'건)':'합격'}`);
+  const m=rp.memo||{}; if(m.purpose) L.push('목적: '+safeTxt(m.purpose)); if(m.remark) L.push('특이사항: '+safeTxt(m.remark)); if(m.concl) L.push('결론: '+safeTxt(m.concl));
+  return L.join('\n');
+}
+function repHtml(rp){
+  const c=repCalc(rp), d=c.dec, f=x=>fx(x,d), pair=rp.mode==='pair';
+  const J=j=>j?`<td class="${j==='OK'?'okc':'ngc'}">${j}</td>`:'<td></td>';
+  let h=`<div class="paper"><div class="pt"><div><b>측정성적서</b><div style="font-size:10px">INSPECTION REPORT</div></div><i>DSC</i></div>`+
+   `<div class="pad" style="margin-top:8px"><table>`+
+   `<tr><th>성적서 번호</th><td>${esc(rp.no)}</td><th>발행일</th><td>${esc(rp.date)}</td></tr>`+
+   `<tr><th>품번</th><td>${esc(rp.part_no)}</td><th>품명</th><td>${esc(rp.part_name||'-')}</td></tr>`+
+   `<tr><th>차종</th><td>${esc(rp.car||'-')}</td><th>고객</th><td>${esc(rp.cust||'-')}</td></tr>`+
+   `<tr><th>측정자</th><td>${esc((rp.team?rp.team+'조 ':'')+(rp.operator||'-'))}</td><th>시료 수</th><td>${rp.n} EA</td></tr>`+
+   `<tr><th>측정기명</th><td>${esc(rp.gauge||'-')}</td><th>등록번호</th><td>${esc(rp.gaugeNo||'-')}</td></tr></table></div>`+
+   `<div class="sec">규격 (mm) · 판정 기준: ${repBasisTxt(rp)}${rp.specEdited?' · 규격 수정됨':''}</div><div class="pad"><table><tr><th>항목</th><th>하한</th><th>중심</th><th>상한</th></tr><tr><td>${pair?'평균 규격':'측정값 규격'}</td><td>${fx(rp.spec.lsl==null?NaN:rp.spec.lsl,d)}</td><td>${fx(rp.spec.ctr==null?NaN:rp.spec.ctr,d)}</td><td>${fx(rp.spec.usl==null?NaN:rp.spec.usl,d)}</td></tr></table></div>`+
+   `<div class="sec">측정 결과</div><div class="pad"><table>`;
+  if(pair){ h+='<tr><th>No</th><th>단경</th><th>장경</th><th>평균</th><th>판정</th></tr>';
+    c.rows.forEach((r,i)=>{ h+=`<tr><td>${i+1}</td><td>${f(r.s)}</td><td>${f(r.l)}</td><td class="${r.j==='NG'?'ngbg':''}">${f(r.x)}</td>${J(r.j)}</tr>`; });
+    h+=`<tr><th>전체 평균</th><td>${f(c.sM)}</td><td>${f(c.lM)}</td><td>${f(c.xbar)}</td><td></td></tr><tr><th>평균 최소~최대</th><td colspan="2"></td><td colspan="2">${f(c.min)} ~ ${f(c.max)}</td></tr>`; }
+  else { h+=`<tr><th>No</th><th>측정값</th>${c.avgB?'':'<th>판정</th>'}</tr>`;
+    c.rows.forEach((r,i)=>{ h+=`<tr><td>${i+1}</td><td class="${r.j==='NG'?'ngbg':''}">${f(r.x)}</td>${c.avgB?'':J(r.j)}</tr>`; });
+    h+=`<tr><th>평균</th><td class="${c.avgB&&c.aj==='NG'?'ngbg':''}">${f(c.xbar)}</td>${c.avgB?'':'<td></td>'}</tr>`;
+    if(c.avgB) h+=`<tr><th>평균 판정</th><td class="${c.aj==='OK'?'okc':'ngc'}">${c.aj}</td></tr>`;
+    h+=`<tr><th>최소~최대</th><td colspan="${c.avgB?1:2}">${f(c.min)} ~ ${f(c.max)}</td></tr>`; }
+  h+='</table></div>';
+  h+=`<div class="fin ${c.ng?'ng':''}"><div>종합 판정<div style="font-size:10px;font-weight:400">${c.ng?'불합격 '+c.ng+'건 ('+esc(c.desc)+')':'전 항목 규격 이내'}</div></div><span>${c.ng?'불합격 NG':'합격 OK'}</span></div>`;
+  const m=rp.memo||{}, ml=[['측정목적',m.purpose],['특이사항',m.remark],['결론',m.concl]].filter(x=>String(x[1]||'').trim());
+  if(ml.length) h+='<div class="pad" style="font-size:12px;line-height:1.6">'+ml.map(x=>`<b>${x[0]}</b>: ${esc(x[1])}`).join('<br>')+'</div>';
+  h+='<div class="sign"><table><tr><th>작성</th><th>승인</th></tr><tr><td></td><td></td></tr></table></div></div>';
+  return h;
+}
+let repOpenId=null;
+function showReport(id){ const rp=S.reports.find(x=>x.id===id); if(!rp) return; repOpenId=id; $('repBody').innerHTML=repHtml(rp); $('repWrap').classList.add('on'); $('repBody').scrollTop=0; }
+function repNext(date){ const pre=date.replace(/-/g,''); let mx=0; (S.reports||[]).forEach(r=>{ if(String(r.no).startsWith(pre+'-')) mx=Math.max(mx,Number(String(r.no).split('-')[1])||0); }); return pre+'-'+String(mx+1).padStart(3,'0'); }
+let publishing=false;
+async function publishReport(){
+  if(publishing) return;
+  const r=cur.rep, st=computeStats();
+  if(!r.part_no){ toast('품번을 선택하거나 직접 입력하세요'); openRepSheet(); return; }
+  if(r.lsl==null&&r.usl==null){ toast('규격을 입력하세요'); openRepSheet(); return; }
+  if(!st.complete){ toast('빈 칸이 있습니다. 측정 개수가 다르면 위의 n(−/+)을 맞춰 주세요'); return; }
+  const now=new Date(), date=`${now.getFullYear()}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())}`, time=`${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+  const mm=memoOf();
+  const rp={id:`R${S.settings.device}-${date.replace(/-/g,'')}${time.replace(/:/g,'')}`,no:repNext(date),date,time,ts:isoLocal(now),team:S.settings.team,operator:S.settings.operator||'',
+    part_no:r.part_no,part_name:r.part_name,car:r.car,cust:r.cust,mode:cur.mode,n:nOf(),basis:cur.mode==='single'?(r.basis||'indiv'):'avg',
+    spec:{lsl:r.lsl,ctr:r.ctr,usl:r.usl},specEdited:repSpecEdited(),gauge:r.gauge,gaugeNo:r.gaugeNo,vals:cur.vals.map(v=>round(Number(v),6)),
+    memo:{purpose:memoText(mm.purpose),remark:memoText(mm.remark),concl:memoText(mm.concl)},device:S.settings.device};
+  const c=repCalc(rp), warn=S.settings.operator?'':'⚠ 작성자 이름이 비어 있습니다 (설정 탭에서 입력)\n\n';
+  publishing=true; let ok=false;
+  try{ ok=await dlg(warn+`성적서를 발행합니다.\n${rp.part_no}${rp.part_name?' / '+rp.part_name:''}\n종합판정: ${c.ng?'불합격 (NG '+c.ng+'건)':'합격'}`,{ok:'발행'}); } finally{ publishing=false; }
+  if(!ok) return;
+  S.reports.push(rp); S.reports=S.reports.slice(-200); persist();
+  resetVals(); mm.remark=''; mm.concl=''; persistDraft(); renderInput(); renderRepHist(); showReport(rp.id);
+}
+function renderRepHist(){
+  const rs=(S.reports||[]).slice().reverse();
+  $('repHist').innerHTML=`<h3>성적서 발행 이력 <span style="font-weight:400;font-size:11.5px;color:var(--mut)">(${rs.length}건)</span></h3>`+
+    (rs.length?rs.slice(0,30).map(r=>{ const c=repCalc(r); return `<div class="it"><div><b>${esc(r.no)}</b> <span style="color:${c.ng?'var(--ng)':'var(--ok)'};font-weight:700">${c.ng?'불합격':'합격'}</span><small>${esc(r.part_no)} · ${esc(r.date.slice(5))} ${esc(r.time.slice(0,5))}</small></div><div class="row" style="margin:0;gap:4px"><button class="ghost" data-ropen="${esc(r.id)}">열기</button><button class="ghost" data-rdel="${esc(r.id)}">삭제</button></div></div>`; }).join(''):'<div style="font-size:12.5px;color:var(--mut)">발행한 성적서가 없습니다. 입력 탭의 "측정성적서"에서 발행하세요.</div>');
+}
+async function repShareText(){
+  const rp=S.reports.find(x=>x.id===repOpenId); if(!rp) return; const text=buildRepText(rp);
+  if(navigator.share){ try{ await navigator.share({title:'측정성적서 '+rp.no,text}); toast('전송했습니다'); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+  const ok=await copyText(text);
+  if(ok) await dlg('이 기기에서는 바로 공유할 수 없어 내용을 복사했습니다.\n카톡 대화방 입력창을 길게 눌러 "붙여넣기" 후 보내 주세요.',{info:true});
+  else await dlg('아래 내용을 전체 선택하여 복사한 뒤 카톡에 붙여넣으세요.',{info:true,text});
+}
+async function repCopyText(){ const rp=S.reports.find(x=>x.id===repOpenId); if(!rp) return; const text=buildRepText(rp); if(await copyText(text)) toast('복사했습니다. 카톡·메일에 붙여넣으세요'); else dlg('아래 내용을 전체 선택하여 복사하세요.',{info:true,text}); }
+function repCanvas(rp){
+  const c=repCalc(rp), d=c.dec, f=x=>fx(x,d), pair=rp.mode==='pair', S2=2, W=900, P=30, RH=38;
+  const cols=pair?5:(c.avgB?2:3);
+  const body=[]; c.rows.forEach((r,i)=>body.push(pair?[String(i+1),f(r.s),f(r.l),f(r.x),r.j]:(c.avgB?[String(i+1),f(r.x)]:[String(i+1),f(r.x),r.j]) ));
+  const tail=pair?[['전체 평균',f(c.sM),f(c.lM),f(c.xbar),'']]:[['평균',f(c.xbar)].concat(c.avgB?[]:[''])];
+  if(!pair&&c.avgB) tail.push(['평균 판정',c.aj]);
+  const m=rp.memo||{}, ml=[['측정목적',m.purpose],['특이사항',m.remark],['결론',m.concl]].filter(x=>String(x[1]||'').trim());
+  const H=Math.round(90+5*RH+34+2*RH+34+(1+body.length+tail.length)*RH+100+(ml.length?ml.length*30+16:0)+130);
+  const cv=document.createElement('canvas'); cv.width=W*S2; cv.height=H*S2; const g=cv.getContext('2d'); g.scale(S2,S2);
+  g.fillStyle='#fff'; g.fillRect(0,0,W,H); const FF='"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  g.fillStyle='#E60012'; g.fillRect(0,0,W,80); g.fillStyle='#fff'; g.textBaseline='middle'; g.font='bold 34px '+FF; g.textAlign='left'; g.fillText('측정성적서',P,34); g.font='15px '+FF; g.fillText('INSPECTION REPORT',P,62); g.font='bold 40px Arial'; g.textAlign='right'; g.fillText('DSC',W-P,40);
+  let y=96; const cell=(x,y,w,h,t,o)=>{ o=o||{}; g.fillStyle=o.bg||'#fff'; g.fillRect(x,y,w,h); g.strokeStyle='#888'; g.lineWidth=1; g.strokeRect(x+.5,y+.5,w,h); g.fillStyle=o.color||'#111'; g.font=(o.bold?'bold ':'')+'17px '+FF; g.textAlign='center'; let s=String(t); while(g.measureText(s).width>w-10&&s.length>1) s=s.slice(0,-1); g.fillText(s,x+w/2,y+h/2+1); };
+  const TW=W-2*P;
+  [['성적서 번호',rp.no,'발행일',rp.date],['품번',rp.part_no,'품명',rp.part_name||'-'],['차종',rp.car||'-','고객',rp.cust||'-'],['측정자',(rp.team?rp.team+'조 ':'')+(rp.operator||'-'),'시료 수',rp.n+' EA'],['측정기명',rp.gauge||'-','등록번호',rp.gaugeNo||'-']].forEach(r=>{
+    const w=[TW*.17,TW*.33,TW*.17,TW*.33]; let x=P; r.forEach((t,i)=>{ cell(x,y,w[i],RH,t,{bg:i%2===0?'#F0F0F0':'#fff',bold:i%2===0}); x+=w[i]; }); y+=RH; });
+  const sec=(t)=>{ g.fillStyle='#222'; g.fillRect(P,y+6,TW,28); g.fillStyle='#fff'; g.font='bold 16px '+FF; g.textAlign='left'; g.fillText(t,P+10,y+21); y+=34; };
+  y+=0; sec(`규격 (mm) · 판정 기준: ${repBasisTxt(rp)}${rp.specEdited?' · 규격 수정됨':''}`);
+  let w4=[TW*.31,TW*.23,TW*.23,TW*.23]; let x=P; ['항목','하한','중심','상한'].forEach((t,i)=>{ cell(x,y,w4[i],RH,t,{bg:'#F0F0F0',bold:true}); x+=w4[i]; }); y+=RH;
+  x=P; [pair?'평균 규격':'측정값 규격',rp.spec.lsl==null?'-':f(rp.spec.lsl),rp.spec.ctr==null?'-':f(rp.spec.ctr),rp.spec.usl==null?'-':f(rp.spec.usl)].forEach((t,i)=>{ cell(x,y,w4[i],RH,t); x+=w4[i]; }); y+=RH;
+  sec('측정 결과');
+  const widths=pair?[.1,.225,.225,.225,.225]:(c.avgB?[.3,.7]:[.2,.5,.3]).map(v=>v); const ws=widths.map(v=>TW*v);
+  const heads=pair?['No','단경','장경','평균','판정']:(c.avgB?['No','측정값']:['No','측정값','판정']);
+  x=P; heads.forEach((t,i)=>{ cell(x,y,ws[i],RH,t,{bg:'#F0F0F0',bold:true}); x+=ws[i]; }); y+=RH;
+  body.forEach((r,ri)=>{ x=P; r.forEach((t,i)=>{ const ng=(t==='NG')||(c.rows[ri].j==='NG'&&((pair&&i===3)||(!pair&&i===1))); cell(x,y,ws[i],RH,t,{bg:(c.rows[ri].j==='NG'&&((pair&&i===3)||(!pair&&i===1)))?'#FDE8E8':'#fff',color:t==='NG'?'#D32F2F':(t==='OK'?'#1E8E5A':(ng?'#B71C1C':'#111')),bold:t==='NG'||t==='OK'||ng}); x+=ws[i]; }); y+=RH; });
+  tail.forEach(r=>{ x=P; r.forEach((t,i)=>{ cell(x,y,ws[i]||ws[ws.length-1],RH,t,{bg:i===0?'#F0F0F0':'#fff',bold:i===0||t==='NG'||t==='OK',color:t==='NG'?'#D32F2F':(t==='OK'?'#1E8E5A':'#111')}); x+=ws[i]; }); y+=RH; });
+  y+=14; const col=c.ng?'#D32F2F':'#1E8E5A'; g.strokeStyle=col; g.lineWidth=3; g.strokeRect(P,y,TW,72); g.fillStyle='#111'; g.textAlign='left'; g.font='bold 19px '+FF; g.fillText('종합 판정',P+14,y+24); g.font='14px '+FF; g.fillStyle='#555'; g.fillText(c.ng?`불합격 ${c.ng}건 (${c.desc})`:'전 항목 규격 이내',P+14,y+52); g.fillStyle=col; g.font='bold 30px '+FF; g.textAlign='right'; g.fillText(c.ng?'불합격 NG':'합격 OK',P+TW-16,y+36); y+=86;
+  g.textAlign='left'; g.fillStyle='#111'; g.font='16px '+FF; ml.forEach(q=>{ g.fillText(`${q[0]}: ${q[1]}`.slice(0,60),P,y+10); y+=30; }); if(ml.length) y+=6;
+  const sx=W-P-240; ['작성','승인'].forEach((t,i)=>{ cell(sx+i*120,y,120,34,t,{bg:'#F0F0F0',bold:true}); cell(sx+i*120,y+34,120,64,''); });
+  return cv;
+}
+async function repSaveImage(){
+  const rp=S.reports.find(x=>x.id===repOpenId); if(!rp) return;
+  let cv; try{ cv=repCanvas(rp); }catch(e){ dlg('이미지를 만들지 못했습니다: '+e.message,{info:true}); return; }
+  const name=`측정성적서_${sanitizeName(rp.part_no)}_${rp.no}.png`;
+  cv.toBlob(async b=>{
+    if(!b){ dlg('이미지를 만들지 못했습니다. 텍스트 복사를 사용하세요.',{info:true}); return; }
+    try{ const file=new File([b],name,{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'측정성적서 '+rp.no}); toast('공유했습니다'); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+    const url=URL.createObjectURL(b); const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),6000); toast('이미지를 저장했습니다 (다운로드·사진첩 확인)',3500);
+  },'image/png');
+}
+document.querySelectorAll('#kindSeg button').forEach(b=>b.addEventListener('click',()=>setKind(b.dataset.k)));
+document.querySelectorAll('#basisSeg button').forEach(b=>b.addEventListener('click',async()=>{ if(kind!=='rep'||b.dataset.b===cur.rep.basis) return; cur.rep.basis=b.dataset.b; persistDraft(); renderInput(); }));
+$('itemInfo').addEventListener('click',e=>{ if(e.target.closest('#btnRepEdit')) openRepSheet(); });
+document.querySelectorAll('#rModeSeg button').forEach(b=>b.addEventListener('click',()=>{ sheetMode=b.dataset.m; syncRepSheet(); }));
+document.querySelectorAll('#rMethodSeg button').forEach(b=>b.addEventListener('click',()=>{ const sp=readSheetSpec(); sheetMethod=b.dataset.s;
+  if(sp){ if(sheetMethod==='tol'&&sp.lsl!=null&&sp.usl!=null){ $('rTc').value=round((sp.lsl+sp.usl)/2,6); $('rTt').value=round((sp.usl-sp.lsl)/2,6); } if(sheetMethod==='range'){ $('rLsl').value=sp.lsl==null?'':sp.lsl; $('rUsl').value=sp.usl==null?'':sp.usl; $('rCtr').value=sp.ctr==null?'':sp.ctr; } }
+  syncRepSheet(); }));
+['rLsl','rCtr','rUsl','rTc','rTt'].forEach(id=>$(id).addEventListener('input',syncRepSheet));
+$('rGaugePick').addEventListener('change',e=>{ const g=(S.gauges||[])[Number(e.target.value)]; if(g){ $('rGauge').value=g.name; $('rGaugeNo').value=g.no||''; } });
+$('rOk').addEventListener('click',applyRepSheet);
+$('rCancel').addEventListener('click',()=>{ $('repSheet').classList.remove('on'); });
+$('repClose').addEventListener('click',()=>{ $('repWrap').classList.remove('on'); });
+$('repShare').addEventListener('click',repShareText); $('repCopy').addEventListener('click',repCopyText); $('repImg').addEventListener('click',repSaveImage);
+$('repHist').addEventListener('click',async e=>{
+  const o=e.target.closest('[data-ropen]'); if(o){ showReport(o.dataset.ropen); return; }
+  const d=e.target.closest('[data-rdel]'); if(d&&await dlg('이 성적서를 삭제할까요? 되돌릴 수 없습니다.',{ok:'삭제'})){ S.reports=S.reports.filter(r=>r.id!==d.dataset.rdel); persist(); renderRepHist(); }
+});
 
 /* ===== PIN 해시 (입력앱·관리도 프로그램 공통, 순수 JS SHA-256) ===== */
 const PIN_ITER=20000;
@@ -1023,7 +1326,6 @@ renderAll();
 
 gate();
 window.__booted=true; (function(){ var b=document.getElementById('bootMsg'); if(b) b.style.display='none'; })();
-
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 </script>
 </body>
