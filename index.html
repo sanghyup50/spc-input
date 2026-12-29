@@ -136,6 +136,10 @@ nav button.on{color:var(--red);border-top:3px solid var(--red);padding-top:5px}
 .repinfo .tg{display:inline-block;font-size:10px;background:#FFF3D6;color:#8A5A00;border-radius:4px;padding:1px 6px;margin-left:6px;font-weight:600}
 .rephist .it{display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid var(--line);padding:7px 0;font-size:13px}.rephist .it small{display:block;color:var(--mut);font-size:11.5px}.rephist .it button{padding:5px 9px;font-size:12px}
 #repSheet .sheetbox{max-height:92vh;overflow:auto}#repSheet input[type=text]{width:100%}#repSheet .c2>div{flex:1;min-width:0}#repSheet .row{gap:6px}
+#slipSheet .sheetbox{max-height:96vh;overflow:auto}#slipSheet input[type=text]{width:100%;padding:7px 9px}#slipSheet .row{gap:6px;margin-bottom:0}#slipSheet .c2>div{flex:1;min-width:0}#slipSheet button{padding:10px 9px;font-size:13.5px;white-space:nowrap}
+#slipImg canvas{display:block;width:100%;max-height:34vh;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#ddd}
+#slipBusy{display:none;text-align:center;padding:22px 6px;font-size:14px;line-height:1.6}#slipHit,#slipWarn{font-size:12.5px;line-height:1.5;margin-top:4px}#slipHit select{width:100%;margin-top:4px}
+#slipHit .g{color:var(--ok);font-weight:700}#slipHit .b,#slipWarn{color:var(--ng);font-weight:700}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(27,42,74,.92);color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;display:none;z-index:9;max-width:90%;text-align:center}
 @media (max-height:810px){.cell{height:clamp(24px,3.5vh,31px)}.keys button{padding:3px 0}.sum div{padding:2px 5px}.info{margin:3px 0;padding:4px 9px}.header .by{display:none}table.grid td{padding:1px 3px}}
 @media (max-height:700px){.cell{height:25px;font-size:14px;border-radius:6px}table.grid td{padding:1px 3px}.keys button{padding:2px 0;font-size:15px}.info .meta,header .by{display:none}.info th{display:none}.sum .k{font-size:9px}.sum div{padding:2px 4px}.sum .v{font-size:12px}.dock{padding:3px 10px}.actions{margin-top:3px}.actions button{padding:5px 0}nav button{padding:5px 0}nav button.on{padding-top:2px}.chip{font-size:11px;padding:1px 7px}.seg button{padding:3px 9px}#viewInput .card{padding:4px 8px}.info{margin:3px 0}}
@@ -162,6 +166,7 @@ nav button.on{color:var(--red);border-top:3px solid var(--red);padding-top:5px}
           </div></div>
         <div class="row">
           <select id="selItem"></select>
+          <button class="ghost sm" id="btnSlip" style="flex:none;border-color:var(--red);color:var(--red);padding:8px 9px">📷 전표</button>
         </div>
         <div class="info" id="itemInfo"></div>
         <div class="row" style="margin:0 0 3px;gap:6px;flex-wrap:nowrap;justify-content:space-between">
@@ -185,7 +190,7 @@ nav button.on{color:var(--red);border-top:3px solid var(--red);padding-top:5px}
       <div class="keys" id="keys"></div>
       <div class="actions">
         <button class="ghost" id="btnReset" style="flex:.7">초기화</button>
-        <button class="ghost" id="btnMemo" style="flex:2.4;font-size:13px">📝 특이사항·목적·결론</button>
+        <button class="ghost" id="btnMemo" style="flex:2.4;font-size:13px">📝 로트·특이사항·목적·결론</button>
         <button id="btnSave">저장</button>
       </div>
     </div>
@@ -264,6 +269,7 @@ nav button.on{color:var(--red);border-top:3px solid var(--red);padding-top:5px}
       <h3>사용 방법</h3>
       <ul class="help">
         <li><b>입력</b>: 품목 선택 → 단경1, 장경1, 단경2 … 순서로 입력합니다. 화면 숫자패드로 입력하고 <b>다음 ▶</b>으로 칸을 옮깁니다. 규격을 벗어난 칸은 붉게 표시됩니다.</li>
+        <li><b>전표 촬영</b>: 품목 옆 <b>📷 전표</b>를 눌러 공정이동전표 전체(표와 바코드)를 찍으면 품목이 선택되고 로트정보가 자동 입력됩니다. 반드시 사진과 비교한 뒤 적용하세요. 사진은 저장·전송되지 않습니다.</li>
         <li><b>전송</b>: 기록 탭에서 "카톡으로 보내기"를 누르고 관리자 대화방을 선택합니다. 공유가 안 되면 "텍스트로 복사" 후 카톡 입력창에 붙여넣어 보냅니다.</li>
         <li><b>주의</b>: 브라우저 데이터를 지우면 기록이 사라집니다. 하루 작업이 끝나면 반드시 전송하세요.</li>
       </ul>
@@ -272,7 +278,9 @@ nav button.on{color:var(--red);border-top:3px solid var(--red);padding-top:5px}
 
   <div id="memoSheet" class="sheet">
     <div class="sheetbox">
-      <h3>특이사항 · 측정목적 · 결론 <span style="font-weight:400;font-size:11.5px;color:var(--mut)">(각 100자 이내)</span></h3>
+      <h3>로트정보 · 특이사항 · 측정목적 · 결론 <span style="font-weight:400;font-size:11.5px;color:var(--mut)">(각 100자 이내)</span></h3>
+      <label class="l">로트정보 <span class="cnt" id="cntLot">0/100</span></label>
+      <textarea id="memoLot" maxlength="100" rows="2" placeholder="📷 전표 촬영 시 자동 입력 (작업일·설비·작업자·전표번호)"></textarea>
       <label class="l">측정목적 <span class="cnt" id="cntPurpose">0/100</span></label>
       <textarea id="memoPurpose" maxlength="100" rows="2" placeholder="예: 신규 금형 초품 확인"></textarea>
       <label class="l">특이사항 <span class="cnt" id="cntRemark">0/100</span></label>
@@ -280,6 +288,23 @@ nav button.on{color:var(--red);border-top:3px solid var(--red);padding-top:5px}
       <label class="l">결론 <span class="cnt" id="cntConcl">0/100</span></label>
       <textarea id="memoConcl" maxlength="100" rows="2" placeholder="예: 규격 이내, 양산 진행 가능"></textarea>
       <div class="row" style="margin:8px 0 0"><button class="ghost" id="memoClear">지우기</button><button id="memoDone" style="flex:1">완료</button></div>
+    </div>
+  </div>
+  <input type="file" id="slipCam" accept="image/*" capture="environment" style="display:none" />
+  <input type="file" id="slipPick" accept="image/*" style="display:none" />
+  <div id="slipSheet" class="sheet">
+    <div class="sheetbox">
+      <h3>이동전표 인식 <span style="font-weight:400;font-size:11.5px;color:var(--mut)">(사진과 비교하여 확인하세요)</span></h3>
+      <div id="slipImg"></div>
+      <div id="slipBusy"></div>
+      <div id="slipForm">
+        <label class="l">품번</label><input type="text" id="sPart" autocomplete="off" autocapitalize="characters" />
+        <div id="slipHit"></div>
+        <div class="row c2"><div style="flex:1.7"><label class="l">작업일자</label><input type="text" id="sDate" autocomplete="off" /></div><div><label class="l">설비</label><input type="text" id="sEquip" autocomplete="off" /></div></div>
+        <div class="row c2"><div><label class="l">작업자</label><input type="text" id="sWorker" autocomplete="off" /></div><div style="flex:1.5"><label class="l">전표번호</label><input type="text" id="sSlip" inputmode="numeric" autocomplete="off" /></div></div>
+        <div id="slipWarn"></div>
+      </div>
+      <div class="row" style="margin:8px 0 0;flex-wrap:nowrap"><button class="ghost" id="slipCancel">취소</button><button class="ghost" id="slipAlbum">사진 선택</button><button class="ghost" id="slipRe">다시 촬영</button><button id="slipOk" style="flex:1">적용</button></div>
     </div>
   </div>
   <div id="repSheet" class="sheet">
@@ -493,11 +518,11 @@ const hasSpec=x=>!!x&&(x.lsl!=null||x.usl!=null);
 function avgSpecOf(it){ const sp=(it&&it.spec)||{}; return [sp.single,sp.short,sp.long].find(hasSpec)||sp.single||{}; }
 function specOf(i){ return avgSpecOf(curItem()); }
 function resetVals(){ cur.vals=Array(fieldCount()).fill(''); cur.active=0; persistDraft(); }
-function memoOf(){ if(!cur.memo||typeof cur.memo!=='object') cur.memo={purpose:'',remark:'',concl:''}; return cur.memo; }
+function memoOf(){ if(!cur.memo||typeof cur.memo!=='object') cur.memo={lot:'',purpose:'',remark:'',concl:''}; if(typeof cur.memo.lot!=='string') cur.memo.lot=''; return cur.memo; }
 function memoText(v){ return String(v||'').replace(/\s+/g,' ').trim().slice(0,100); }
-function renderMemoBtn(){ const m=memoOf(); const n=[m.purpose,m.remark,m.concl].filter(x=>String(x).trim()).length; $('btnMemo').textContent=n?`📝 특이사항·목적·결론 (${n}/3)`:'📝 특이사항·목적·결론'; $('btnMemo').style.borderColor=n?'var(--red)':''; $('btnMemo').style.color=n?'var(--red)':''; }
-function openMemo(){ const m=memoOf(); $('memoPurpose').value=m.purpose; $('memoRemark').value=m.remark; $('memoConcl').value=m.concl; ['Purpose','Remark','Concl'].forEach(k=>$('cnt'+k).textContent=$('memo'+k).value.length+'/100'); $('memoSheet').classList.add('on'); setTimeout(()=>$('memoRemark').focus(),50); }
-function closeMemo(){ const m=memoOf(); m.purpose=memoText($('memoPurpose').value); m.remark=memoText($('memoRemark').value); m.concl=memoText($('memoConcl').value); $('memoSheet').classList.remove('on'); persistDraft(); renderMemoBtn(); }
+function renderMemoBtn(){ const m=memoOf(); const n=[m.lot,m.purpose,m.remark,m.concl].filter(x=>String(x).trim()).length; $('btnMemo').textContent=n?`📝 로트·특이사항·목적·결론 (${n}/4)`:'📝 로트·특이사항·목적·결론'; $('btnMemo').style.borderColor=n?'var(--red)':''; $('btnMemo').style.color=n?'var(--red)':''; }
+function openMemo(){ const m=memoOf(); $('memoLot').value=m.lot; $('memoPurpose').value=m.purpose; $('memoRemark').value=m.remark; $('memoConcl').value=m.concl; ['Lot','Purpose','Remark','Concl'].forEach(k=>$('cnt'+k).textContent=$('memo'+k).value.length+'/100'); $('memoSheet').classList.add('on'); setTimeout(()=>$('memoRemark').focus(),50); }
+function closeMemo(){ const m=memoOf(); m.lot=memoText($('memoLot').value); m.purpose=memoText($('memoPurpose').value); m.remark=memoText($('memoRemark').value); m.concl=memoText($('memoConcl').value); $('memoSheet').classList.remove('on'); persistDraft(); renderMemoBtn(); }
 function ensureCur(){
   if(cur.itemIdx>=items().length) cur.itemIdx=0;
   if(!['pair','single'].includes(cur.mode)) cur.mode=curItem().mode;
@@ -659,7 +684,7 @@ function makeRecord(st){
   else r.values=st.x.map(v=>round(v,6));
   r.xbar=round(st.xbar,6); r.range=round(st.R,6);
   r.judge=st.ng.length?'NG':'OK'; r.ng=st.ng.length;
-  const mm=memoOf(); r.purpose=memoText(mm.purpose); r.remark=memoText(mm.remark); r.conclusion=memoText(mm.concl);
+  const mm=memoOf(); r.lot=memoText(mm.lot); r.purpose=memoText(mm.purpose); r.remark=memoText(mm.remark); r.conclusion=memoText(mm.concl);
   return r;
 }
 let saving=false;
@@ -670,13 +695,13 @@ async function saveRecord(){
   const it=curItem();
   const warn=S.settings.operator?'':'⚠ 작성자 이름이 비어 있습니다 (설정 탭에서 입력)\n\n';
   const msg=warn+`${[it.car,it.part_no,it.part_name].filter(Boolean).join(' / ')}${it.note?' ['+it.note+']':''}\n${S.settings.team}조 ${S.settings.operator||''}\n\nX̄ = ${st.xbar.toFixed(4)}   R = ${st.R.toFixed(4)}\n${cur.mode==='pair'?'규격 판정(단경·장경 평균 기준)':'규격 판정'}: ${st.ng.length?'NG '+st.ng.length+'건 ('+st.ng.map(i=>cur.mode==='pair'?(i+1)+'번 평균':fieldLabel(i)).join(', ')+')':'OK'}\n\n저장하시겠습니까? (저장 시각이 자동 기록됩니다)`;
-  const mm0=memoOf(); const memoMsg=[['측정목적',mm0.purpose],['특이사항',mm0.remark],['결론',mm0.concl]].filter(x=>String(x[1]).trim()).map(x=>x[0]+': '+x[1]).join('\n');
+  const mm0=memoOf(); const memoMsg=[['로트정보',mm0.lot],['측정목적',mm0.purpose],['특이사항',mm0.remark],['결론',mm0.concl]].filter(x=>String(x[1]).trim()).map(x=>x[0]+': '+x[1]).join('\n');
   saving=true; let okSave=false; try{ okSave=await dlg(msg+(memoMsg?'\n\n'+memoMsg:''),{ok:'저장'}); }finally{ saving=false; }
   if(!okSave) return;
   const r=makeRecord(st);
   S.records.push(r); S.lastItem=cur.itemIdx; persist();
   if(S.settings.autoBackup) downloadFile(buildExportText(S.records),'SPC입력_자동백업_'+S.settings.device+'_'+r.date.replace(/-/g,'')+'.json','application/json');
-  resetVals(); { const m=memoOf(); m.remark=''; m.concl=''; } persistDraft(); renderInput(); renderRecords();
+  resetVals(); { const m=memoOf(); m.lot=''; m.remark=''; m.concl=''; } persistDraft(); renderInput(); renderRecords();
   toast(storageOK?`저장됨 (${r.date} ${r.time}) · 미전송 ${S.records.filter(x=>!x.sent).length}건`:'저장됨(주의: 이 브라우저는 저장소를 막고 있어 앱을 닫으면 사라집니다. 바로 카톡으로 보내세요)',5000);
 }
 
@@ -717,6 +742,7 @@ function buildShareText(recs){
     L.push('측정자: '+((r.team?r.team+'조 ':'')+safeTxt(r.operator||'')).trim());
     if(r.mode==='pair') L.push('단경: '+r.short.map(v=>+Number(v).toFixed(4)).join(', '),'장경: '+r.long.map(v=>+Number(v).toFixed(4)).join(', '),'평균: '+r.values.map(v=>+Number(v).toFixed(4)).join(', '));
     else L.push('측정값: '+r.values.map(v=>+Number(v).toFixed(4)).join(', '));
+    if(r.lot) L.push('로트정보: '+safeTxt(r.lot));
     if(r.purpose) L.push('목적: '+safeTxt(r.purpose));
     if(r.remark) L.push('특이사항: '+safeTxt(r.remark));
     if(r.conclusion) L.push('결론: '+safeTxt(r.conclusion));
@@ -801,7 +827,7 @@ function renderRecords(){
     <div class="rec" data-id="${esc(r.id)}">
       <div class="h"><span class="t">${esc(r.date)} ${esc(r.time)}</span><span>${r.judge==='NG'?'<span class="chip ng">NG</span>':'<span class="chip ok">OK</span>'} ${r.sent?'<span class="chip sent">전송됨</span>':'<span class="chip mut">미전송</span>'}</span></div>
       <div class="s"><b>${esc([r.car,r.part_no,r.part_name].filter(Boolean).join(' / '))}</b>${r.note?' ['+esc(r.note)+']':''}<br/>${esc(r.team)}조 ${esc(r.operator)} · X̄ ${Number(r.xbar).toFixed(4)} · R ${Number(r.range).toFixed(4)} · ${r.mode==='pair'?'단경/장경':'구분없음'} n=${r.n}</div>
-      <div class="d">${r.mode==='pair'?'단경: '+r.short.join(', ')+'<br/>장경: '+r.long.join(', ')+'<br/>평균: '+r.values.join(', '):'측정값: '+r.values.join(', ')}<br/>${r.purpose?'측정목적: '+esc(r.purpose)+'<br/>':''}${r.remark?'특이사항: '+esc(r.remark)+'<br/>':''}${r.conclusion?'결론: '+esc(r.conclusion)+'<br/>':''}ID ${esc(r.id)}<br/><button class="ghost sm" data-del="${esc(r.id)}">이 기록 삭제</button> <button class="sm" data-send="${esc(r.id)}">💬 카톡으로 보내기</button></div>
+      <div class="d">${r.mode==='pair'?'단경: '+r.short.join(', ')+'<br/>장경: '+r.long.join(', ')+'<br/>평균: '+r.values.join(', '):'측정값: '+r.values.join(', ')}<br/>${r.lot?'로트정보: '+esc(r.lot)+'<br/>':''}${r.purpose?'측정목적: '+esc(r.purpose)+'<br/>':''}${r.remark?'특이사항: '+esc(r.remark)+'<br/>':''}${r.conclusion?'결론: '+esc(r.conclusion)+'<br/>':''}ID ${esc(r.id)}<br/><button class="ghost sm" data-del="${esc(r.id)}">이 기록 삭제</button> <button class="sm" data-send="${esc(r.id)}">💬 카톡으로 보내기</button></div>
     </div>`).join(''):'<div class="legend" style="color:var(--mut);font-size:13px;padding:14px;text-align:center">표시할 기록이 없습니다</div>';
 }
 function importRecordsText(text){
@@ -915,7 +941,7 @@ $('selItem').addEventListener('change',async e=>{
   if(kind==='rep'){ repPick(e.target.value); return; }
   const nv=Number(e.target.value);
   if(anyFilled()&&!(await dlg('입력 중인 값이 있습니다. 품목을 바꾸면 지워집니다. 계속할까요?'))){ renderItemSelect(); return; }
-  cur.itemIdx=nv; cur.n=null; cur.mode=curItem().mode; resetVals(); renderItemSelect(); renderInput();
+  cur.itemIdx=nv; cur.n=null; cur.mode=curItem().mode; memoOf().lot=''; resetVals(); renderItemSelect(); renderInput();
 });
 document.querySelectorAll('#modeSeg button').forEach(b=>b.addEventListener('click',async()=>{
   if(b.dataset.m===cur.mode) return;
@@ -926,11 +952,11 @@ $('fields').addEventListener('click',e=>{ const c=e.target.closest('.cell'); if(
 $('keys').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) keyPress(b.dataset.k); });
 $('nMinus').addEventListener('click',async()=>{ const n=nOf(); if(n<=1) return; if(cur.vals.slice(cur.mode==='pair'?2*(n-1):n-1).some(v=>v!=='')&&!(await dlg('줄어드는 칸의 입력값은 지워집니다. 계속할까요?'))) return; setN(n-1); });
 $('nPlus').addEventListener('click',()=>setN(nOf()+1));
-$('btnReset').addEventListener('click',async()=>{ if(!anyFilled()||(await dlg('입력 중인 값을 모두 지울까요?'))){ resetVals(); const m=memoOf(); m.remark=''; m.concl=''; persistDraft(); renderInput(); } });
+$('btnReset').addEventListener('click',async()=>{ if(!anyFilled()||(await dlg('입력 중인 값을 모두 지울까요?'))){ resetVals(); const m=memoOf(); m.lot=''; m.remark=''; m.concl=''; persistDraft(); renderInput(); } });
 $('btnMemo').addEventListener('click',openMemo);
 $('memoDone').addEventListener('click',closeMemo);
-$('memoClear').addEventListener('click',()=>{ ['Purpose','Remark','Concl'].forEach(k=>{ $('memo'+k).value=''; $('cnt'+k).textContent='0/100'; }); });
-['Purpose','Remark','Concl'].forEach(k=>$('memo'+k).addEventListener('input',()=>{ $('cnt'+k).textContent=$('memo'+k).value.length+'/100'; }));
+$('memoClear').addEventListener('click',()=>{ ['Lot','Purpose','Remark','Concl'].forEach(k=>{ $('memo'+k).value=''; $('cnt'+k).textContent='0/100'; }); });
+['Lot','Purpose','Remark','Concl'].forEach(k=>$('memo'+k).addEventListener('input',()=>{ $('cnt'+k).textContent=$('memo'+k).value.length+'/100'; }));
 $('memoSheet').addEventListener('click',e=>{ if(e.target.id==='memoSheet') closeMemo(); });
 $('btnSave').addEventListener('click',()=>{ if(kind==='rep') publishReport(); else saveRecord(); });
 
@@ -991,7 +1017,7 @@ async function repPick(v){
     Object.assign(ni,{src:v,part_no:it.part_no||'',part_name:it.part_name||'',car:it.car||'',lsl:nz(sp.lsl),ctr:nz(sp.ctr),usl:nz(sp.usl)}); ni.baseSpec={lsl:ni.lsl,ctr:ni.ctr,usl:ni.usl}; cur.mode=it.mode==='single'?'single':'pair'; }
   else if(v.startsWith('p:')){ const q=(S.repParts||[])[Number(v.slice(2))]; if(!q){ renderItemSelect(); return; }
     Object.assign(ni,{src:v,part_no:q.part_no,part_name:q.part_name||'',car:q.car||'',cust:q.cust||'',lsl:q.lsl,ctr:q.ctr,usl:q.usl}); cur.mode=q.mode==='single'?'single':'pair'; }
-  Object.assign(ni,keep); cur.rep=ni; cur.n=cur.n||5; cur.nFor=cur.itemIdx; resetVals(); renderItemSelect(); renderInput();
+  Object.assign(ni,keep); cur.rep=ni; memoOf().lot=''; cur.n=cur.n||5; cur.nFor=cur.itemIdx; resetVals(); renderItemSelect(); renderInput();
   if(v==='new') openRepSheet();
 }
 let sheetMode='pair', sheetMethod='range';
@@ -1072,7 +1098,7 @@ function buildRepText(rp){
   if(rp.mode==='pair') L.push(`전체평균: 단경 ${f(c.sM)} · 장경 ${f(c.lM)}`);
   else L.push(`평균: ${f(c.xbar)}${c.avgB?' '+c.aj:''}`);
   L.push(`종합판정: ${c.ng?'불합격 ('+(rp.mode==='pair'||c.avgB?'평균 ':'')+'NG '+c.ng+'건)':'합격'}`);
-  const m=rp.memo||{}; if(m.purpose) L.push('목적: '+safeTxt(m.purpose)); if(m.remark) L.push('특이사항: '+safeTxt(m.remark)); if(m.concl) L.push('결론: '+safeTxt(m.concl));
+  const m=rp.memo||{}; if(m.lot) L.push('로트정보: '+safeTxt(m.lot)); if(m.purpose) L.push('목적: '+safeTxt(m.purpose)); if(m.remark) L.push('특이사항: '+safeTxt(m.remark)); if(m.concl) L.push('결론: '+safeTxt(m.concl));
   return L.join('\n');
 }
 function repHtml(rp){
@@ -1097,7 +1123,7 @@ function repHtml(rp){
     h+=`<tr><th>최소~최대</th><td colspan="${c.avgB?1:2}">${f(c.min)} ~ ${f(c.max)}</td></tr>`; }
   h+='</table></div>';
   h+=`<div class="fin ${c.ng?'ng':''}"><div>종합 판정<div style="font-size:10px;font-weight:400">${c.ng?'불합격 '+c.ng+'건 ('+esc(c.desc)+')':'전 항목 규격 이내'}</div></div><span>${c.ng?'불합격 NG':'합격 OK'}</span></div>`;
-  const m=rp.memo||{}, ml=[['측정목적',m.purpose],['특이사항',m.remark],['결론',m.concl]].filter(x=>String(x[1]||'').trim());
+  const m=rp.memo||{}, ml=[['로트정보',m.lot],['측정목적',m.purpose],['특이사항',m.remark],['결론',m.concl]].filter(x=>String(x[1]||'').trim());
   if(ml.length) h+='<div class="pad" style="font-size:12px;line-height:1.6">'+ml.map(x=>`<b>${x[0]}</b>: ${esc(x[1])}`).join('<br>')+'</div>';
   h+='<div class="sign"><table><tr><th>작성</th><th>승인</th></tr><tr><td></td><td></td></tr></table></div></div>';
   return h;
@@ -1117,13 +1143,13 @@ async function publishReport(){
   const rp={id:`R${S.settings.device}-${date.replace(/-/g,'')}${time.replace(/:/g,'')}`,no:repNext(date),date,time,ts:isoLocal(now),team:S.settings.team,operator:S.settings.operator||'',
     part_no:r.part_no,part_name:r.part_name,car:r.car,cust:r.cust,mode:cur.mode,n:nOf(),basis:cur.mode==='single'?(r.basis||'indiv'):'avg',
     spec:{lsl:r.lsl,ctr:r.ctr,usl:r.usl},specEdited:repSpecEdited(),gauge:r.gauge,gaugeNo:r.gaugeNo,vals:cur.vals.map(v=>round(Number(v),6)),
-    memo:{purpose:memoText(mm.purpose),remark:memoText(mm.remark),concl:memoText(mm.concl)},device:S.settings.device};
+    memo:{lot:memoText(mm.lot),purpose:memoText(mm.purpose),remark:memoText(mm.remark),concl:memoText(mm.concl)},device:S.settings.device};
   const c=repCalc(rp), warn=S.settings.operator?'':'⚠ 작성자 이름이 비어 있습니다 (설정 탭에서 입력)\n\n';
   publishing=true; let ok=false;
   try{ ok=await dlg(warn+`성적서를 발행합니다.\n${rp.part_no}${rp.part_name?' / '+rp.part_name:''}\n종합판정: ${c.ng?'불합격 (NG '+c.ng+'건)':'합격'}`,{ok:'발행'}); } finally{ publishing=false; }
   if(!ok) return;
   S.reports.push(rp); S.reports=S.reports.slice(-200); persist();
-  resetVals(); mm.remark=''; mm.concl=''; persistDraft(); renderInput(); renderRepHist(); showReport(rp.id);
+  resetVals(); mm.lot=''; mm.remark=''; mm.concl=''; persistDraft(); renderInput(); renderRepHist(); showReport(rp.id);
 }
 function renderRepHist(){
   const rs=(S.reports||[]).slice().reverse();
@@ -1144,7 +1170,7 @@ function repCanvas(rp){
   const body=[]; c.rows.forEach((r,i)=>body.push(pair?[String(i+1),f(r.s),f(r.l),f(r.x),r.j]:(c.avgB?[String(i+1),f(r.x)]:[String(i+1),f(r.x),r.j]) ));
   const tail=pair?[['전체 평균',f(c.sM),f(c.lM),f(c.xbar),'']]:[['평균',f(c.xbar)].concat(c.avgB?[]:[''])];
   if(!pair&&c.avgB) tail.push(['평균 판정',c.aj]);
-  const m=rp.memo||{}, ml=[['측정목적',m.purpose],['특이사항',m.remark],['결론',m.concl]].filter(x=>String(x[1]||'').trim());
+  const m=rp.memo||{}, ml=[]; [['로트정보',m.lot],['측정목적',m.purpose],['특이사항',m.remark],['결론',m.concl]].filter(x=>String(x[1]||'').trim()).forEach(x=>{ const t=x[0]+': '+x[1]; for(let i=0;i<t.length;i+=48) ml.push((i?'      ':'')+t.slice(i,i+48)); });
   const H=Math.round(90+5*RH+34+2*RH+34+(1+body.length+tail.length)*RH+100+(ml.length?ml.length*30+16:0)+130);
   const cv=document.createElement('canvas'); cv.width=W*S2; cv.height=H*S2; const g=cv.getContext('2d'); g.scale(S2,S2);
   g.fillStyle='#fff'; g.fillRect(0,0,W,H); const FF='"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
@@ -1164,7 +1190,7 @@ function repCanvas(rp){
   body.forEach((r,ri)=>{ x=P; r.forEach((t,i)=>{ const ng=(t==='NG')||(c.rows[ri].j==='NG'&&((pair&&i===3)||(!pair&&i===1))); cell(x,y,ws[i],RH,t,{bg:(c.rows[ri].j==='NG'&&((pair&&i===3)||(!pair&&i===1)))?'#FDE8E8':'#fff',color:t==='NG'?'#D32F2F':(t==='OK'?'#1E8E5A':(ng?'#B71C1C':'#111')),bold:t==='NG'||t==='OK'||ng}); x+=ws[i]; }); y+=RH; });
   tail.forEach(r=>{ x=P; r.forEach((t,i)=>{ cell(x,y,ws[i]||ws[ws.length-1],RH,t,{bg:i===0?'#F0F0F0':'#fff',bold:i===0||t==='NG'||t==='OK',color:t==='NG'?'#D32F2F':(t==='OK'?'#1E8E5A':'#111')}); x+=ws[i]; }); y+=RH; });
   y+=14; const col=c.ng?'#D32F2F':'#1E8E5A'; g.strokeStyle=col; g.lineWidth=3; g.strokeRect(P,y,TW,72); g.fillStyle='#111'; g.textAlign='left'; g.font='bold 19px '+FF; g.fillText('종합 판정',P+14,y+24); g.font='14px '+FF; g.fillStyle='#555'; g.fillText(c.ng?`불합격 ${c.ng}건 (${c.desc})`:'전 항목 규격 이내',P+14,y+52); g.fillStyle=col; g.font='bold 30px '+FF; g.textAlign='right'; g.fillText(c.ng?'불합격 NG':'합격 OK',P+TW-16,y+36); y+=86;
-  g.textAlign='left'; g.fillStyle='#111'; g.font='16px '+FF; ml.forEach(q=>{ g.fillText(`${q[0]}: ${q[1]}`.slice(0,60),P,y+10); y+=30; }); if(ml.length) y+=6;
+  g.textAlign='left'; g.fillStyle='#111'; g.font='16px '+FF; ml.forEach(q=>{ g.fillText(q,P,y+10); y+=30; }); if(ml.length) y+=6;
   const sx=W-P-240; ['작성','승인'].forEach((t,i)=>{ cell(sx+i*120,y,120,34,t,{bg:'#F0F0F0',bold:true}); cell(sx+i*120,y+34,120,64,''); });
   return cv;
 }
@@ -1195,6 +1221,254 @@ $('repHist').addEventListener('click',async e=>{
   const o=e.target.closest('[data-ropen]'); if(o){ showReport(o.dataset.ropen); return; }
   const d=e.target.closest('[data-rdel]'); if(d&&await dlg('이 성적서를 삭제할까요? 되돌릴 수 없습니다.',{ok:'삭제'})){ S.reports=S.reports.filter(r=>r.id!==d.dataset.rdel); persist(); renderRepHist(); }
 });
+
+/* ==========================================================
+   공정이동전표 촬영 인식 (품번·작업일자·설비·작업자 글자인식 + 바코드 전표번호)
+   - 사진은 휴대폰 안에서만 처리하고 저장·전송하지 않음
+   - 인식 엔진은 ocr/ 폴더에서 처음 사용할 때만 불러옴
+========================================================== */
+const OCR_DIR='ocr/';
+const slipFold=s=>String(s||'').toUpperCase().replace(/[OQD]/g,'0').replace(/[IL|]/g,'1').replace(/S/g,'5').replace(/B/g,'8').replace(/Z/g,'2').replace(/[^0-9A-Z]/g,'');
+/* 글자에서 품번(숫자5-영숫자5) 후보 추출. 앞 5자리는 숫자로 보정 */
+function slipPartsIn(t){
+  const out=[], s=String(t||'').toUpperCase().replace(/[—–_~]/g,'-').replace(/\s*-\s*/g,'-'), re=/([0-9OQDILSBZ|]{5})-([0-9A-Z|]{5})(?![0-9A-Z])/g; let m;
+  while((m=re.exec(s))) out.push(slipFold(m[1])+'-'+m[2].replace(/\|/g,'1'));
+  return out;
+}
+/* 등록 품목 대조: 헷갈리기 쉬운 글자(0/O/Q, 1/I/L, 5/S, 8/B, 2/Z)만 같게 보고 나머지는 모두 일치해야 함 */
+function slipMatch(part,list){
+  const f=slipFold(part), hit=[]; if(f.length<8) return hit;
+  list.forEach((it,i)=>{ if(slipFold(it.part_no)===f) hit.push(i); }); return hit;
+}
+/* 미등록일 때 참고용: 한 글자만 다른 등록 품번 (자동 선택하지 않음) */
+function slipNear(part,list){
+  const f=slipFold(part), s=new Set(); if(f.length<8) return [];
+  list.forEach(it=>{ const g=slipFold(it.part_no); if(g.length===f.length){ let d=0; for(let i=0;i<g.length;i++) if(g[i]!==f[i]) d++; if(d===1) s.add(it.part_no); } }); return [...s];
+}
+function slipDateIn(t){
+  const m=String(t||'').replace(/[OQ]/g,'0').match(/(20\d\d)\s*[-.~_ ]?\s*(\d\d)\s*[-.~_ ]?\s*(\d\d)(?!\d)(?:\D{0,3}(\d\d)\s*[:;.]?\s*(\d\d))?/); if(!m) return null;
+  const mo=+m[2], d=+m[3]; if(mo<1||mo>12||d<1||d>31) return null;
+  const hm=(m[4]&&+m[4]<24&&+m[5]<60)?m[4]+':'+m[5]:'';
+  return {date:`${m[1]}-${m[2]}-${m[3]}`,time:hm};
+}
+const slipKor=s=>String(s||'').replace(/([가-힣])\s+(?=[가-힣])/g,'$1');
+function slipClean(s){ return slipKor(s).replace(/[|\[\]{}<>«»“”"'`~_=]/g,' ').replace(/^[\s:;.,\-–—]+|[\s:;.,\-–—]+$/g,'').replace(/\s+/g,' ').trim(); }
+function slipEquip(s){
+  let t=slipClean(s).replace(/^설\s*비\s*/,'').replace(/\s*[-–—]\s*/g,'-'); 
+  const m=t.match(/([가-힣]{2,})[-\s.]*([A-Z])[-\s]*([0-9OQISB]{2})(?![0-9])/i); if(m) return m[1]+'-'+m[2].toUpperCase()+slipFold(m[3]);
+  return t;
+}
+/* 공정명 오인식 보정: 모양이 비슷한 글자만 */
+const slipProc=t=>/^사[줄졸촐출]$/.test(t)?'사출':t;
+/* 줄 목록(위→아래)에서 항목 추출 */
+function slipParse(lines,barcode){
+  const r={part:'',date:'',time:'',shift:'',equip:'',worker:'',slip:barcode||'',dateBy:''}, L=lines.map(l=>slipKor(l).trim()).filter(Boolean);
+  let di=-1;
+  L.forEach((l,i)=>{ if(!r.part){ const p=slipPartsIn(l); if(p.length) r.part=p[0]; } if(di<0){ const d=slipDateIn(l); if(d){ di=i; r.date=d.date; r.time=d.time; r.dateBy='ocr'; const m=l.match(/[주야]\s*간/); r.shift=m?m[0].replace(/\s/g,''):''; } } });
+  const at=re=>L.findIndex(l=>re.test(l));
+  let ei=at(/^\W*설\s*비/), wi=at(/^\W*작업자(?!일)/);
+  if(ei<0) ei=L.findIndex((l,i)=>i>di&&/[가-힣]{2,}\s*[-–—]\s*[A-Z]\s*[0-9O]{2}/.test(l));
+  if(ei<0&&di>=0&&wi===di+2) ei=di+1;
+  if(wi<0&&ei>=0&&L[ei+1]&&!/EA|수량|중량|\d{8,}/i.test(L[ei+1])) wi=ei+1;
+  if(ei>=0) r.equip=slipEquip(L[ei]);
+  if(wi>=0) r.worker=slipClean(slipClean(L[wi]).replace(/^작업[자차지]\s*/,''));
+  if(!r.slip){ const b=L.map(l=>l.replace(/\s/g,'').match(/\d{15}/)).find(Boolean); if(b) r.slip=b[0]; }
+  /* 전표번호 5~10번째 자리가 연월일(YYMMDD)과 같은 구조일 때 작업일자 보완·대조 */
+  const bm=/^\d{4}(\d\d)(\d\d)(\d\d)\d{5}$/.exec(r.slip); r.slipDate=(bm&&+bm[2]>=1&&+bm[2]<=12&&+bm[3]>=1&&+bm[3]<=31)?`20${bm[1]}-${bm[2]}-${bm[3]}`:'';
+  if(!r.date&&r.slipDate){ r.date=r.slipDate; r.dateBy='barcode'; }
+  return r;
+}
+let ocrP=null, zxP=null;
+const loadJs=src=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>{ s.remove(); no(new Error('인식 엔진 파일을 불러오지 못했습니다')); }; document.head.appendChild(s); });
+function ocrReady(onp){
+  if(!ocrP) ocrP=(async()=>{
+    if(!window.Tesseract) await loadJs(OCR_DIR+'tesseract.min.js');
+    const base=new URL(OCR_DIR,location.href).href;
+    const mk=l=>Tesseract.createWorker(l,1,{workerPath:base+'worker.min.js',corePath:base.replace(/\/$/,''),langPath:base.replace(/\/$/,''),workerBlobURL:false});
+    const ko=await mk('kor'), en=await mk('eng'); return {ko,en};
+  })().catch(e=>{ ocrP=null; throw e; });
+  return ocrP;
+}
+function zxReady(){
+  if(!zxP) zxP=(async()=>{ if(!window.ZXingWASM) await loadJs(OCR_DIR+'zxing-reader.js'); const base=new URL(OCR_DIR,location.href).href;
+    await ZXingWASM.prepareZXingModule({overrides:{locateFile:(p,pre)=>p.endsWith('.wasm')?base+p:pre+p},fireImmediately:true}); return ZXingWASM; })().catch(e=>{ zxP=null; throw e; });
+  return zxP;
+}
+const mkCv=(w,h)=>{ const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w)); c.height=Math.max(1,Math.round(h)); return c; };
+/* 밝기 얼룩 보정 + 표 선 제거 */
+function slipBinarize(cv){
+  const w=cv.width,h=cv.height,g=cv.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,w,h),d=im.data,N=w*h,Y=new Uint8Array(N);
+  for(let i=0;i<N;i++) Y[i]=(d[4*i]*77+d[4*i+1]*150+d[4*i+2]*29)>>8;
+  const I=new Float64Array((w+1)*(h+1)); for(let y=0;y<h;y++){ let s=0; for(let x=0;x<w;x++){ s+=Y[y*w+x]; I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+s; } }
+  const R=Math.round(w/28), out=new Uint8Array(N), bin=new Uint8Array(N);
+  for(let y=0;y<h;y++){ const y0=Math.max(0,y-R),y1=Math.min(h,y+R+1); for(let x=0;x<w;x++){ const x0=Math.max(0,x-R),x1=Math.min(w,x+R+1);
+    const m=(I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0])/((x1-x0)*(y1-y0)), q=Y[y*w+x]/Math.max(1,m); bin[y*w+x]=q<.8?1:0; out[y*w+x]=q>=.95?255:Math.max(0,Math.round((q-.35)/.6*255)); } }
+  const kill=new Uint8Array(N), HL=Math.round(w*.085), VL=Math.round(w*.075);
+  for(let y=0;y<h;y++){ let s=0; for(let x=0;x<=w;x++){ if(x<w&&bin[y*w+x]) continue; if(x-s>=HL) for(let k=s;k<x;k++) kill[y*w+k]=1; s=x+1; } }
+  for(let x=0;x<w;x++){ let s=0; for(let y=0;y<=h;y++){ if(y<h&&bin[y*w+x]) continue; if(y-s>=VL) for(let k=s;k<y;k++) kill[k*w+x]=1; s=y+1; } }
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ if(!kill[y*w+x]) continue; for(let a=-2;a<=2;a++) for(let b=-2;b<=2;b++){ const yy=y+a,xx=x+b; if(yy>=0&&yy<h&&xx>=0&&xx<w) out[yy*w+xx]=255; } }
+  for(let i=0;i<N;i++){ d[4*i]=d[4*i+1]=d[4*i+2]=out[i]; d[4*i+3]=255; }
+  g.putImageData(im,0,0); return cv;
+}
+/* 바코드 위치를 기준으로 전표를 바르게 펴서 잘라냄 (rot: 추가 기울기 보정, 라디안) */
+function slipRectify(src,pos,rot){
+  const W=820, a=pos.topLeft,b=pos.topRight,c=pos.bottomLeft,e=pos.bottomRight; const ux=((b.x-a.x)+(e.x-c.x))/2, uy=((b.y-a.y)+(e.y-c.y))/2, L=Math.hypot(ux,uy); if(L<40) return null;
+  const cx=(a.x+b.x+c.x+e.x)/4, cy=(a.y+b.y+c.y+e.y)/4, s=W/L*Math.cos(rot||0), th=Math.atan2(uy,ux)+(rot||0), cv=mkCv(W*1.7,W*1.16), g=cv.getContext('2d',{willReadFrequently:true}); g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height); g.imageSmoothingQuality='high';
+  g.translate(cv.width/2,W*1.04); g.rotate(-th); g.scale(s,s); g.translate(-cx,-cy); g.drawImage(src,0,0); return cv;
+}
+/* 표 가로선이 가장 또렷하게 모이는 각도 = 전표 기울기 */
+function slipSkew(cv){
+  const w=Math.round(cv.width/2),h=Math.round(cv.height/2),t=mkCv(w,h),g=t.getContext('2d',{willReadFrequently:true}); g.drawImage(cv,0,0,w,h); const d=g.getImageData(0,0,w,h).data, P=[];
+  const Y=(x,y)=>{ const p=(y*w+x)*4; return d[p]+d[p+1]+d[p+2]; };
+  for(let y=6;y<h*.86;y++) for(let x=8;x<w-8;x+=2){ const v=Y(x,y)*1.1+9; if(v<Y(x,y-5)&&v<Y(x,y+5)) P.push(x-w/2,y); }
+  const score=k=>{ const H=new Float32Array(h*2); for(let i=0;i<P.length;i+=2){ const q=Math.round(P[i+1]-P[i]*k+h/2); if(q>=0&&q<h*2) H[q]++; } let s=0; for(const v of H) s+=v*v*v; return s; };
+  let best=0,bs=-1; for(let a=-16;a<=16;a+=.5){ const s=score(Math.tan(a*Math.PI/180)); if(s>bs){ bs=s; best=a; } } const c=best; for(let a=c-.5;a<=c+.5;a+=.1){ const s=score(Math.tan(a*Math.PI/180)); if(s>bs){ bs=s; best=a; } } return best*Math.PI/180;
+}
+/* 표의 가로선·세로선을 찾아 칸 위치 계산 (기울기·원근 허용) */
+function slipGrid(cv,barTop){
+  const w=cv.width,h=cv.height,d=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,N=w*h,Y=new Uint8Array(N);
+  for(let i=0;i<N;i++) Y[i]=(d[4*i]*77+d[4*i+1]*150+d[4*i+2]*29)>>8;
+  /* 선: 위아래(또는 좌우) 이웃보다 어두운 가는 띠 */
+  const G=9, hz=new Uint8Array(N), vt=new Uint8Array(N);
+  for(let y=G;y<h-G;y++) for(let x=G;x<w-G;x++){ const p=y*w+x,v=Y[p]*1.13+3; if(v<Y[p-G*w]&&v<Y[p+G*w]) hz[p]=1; if(v<Y[p-G]&&v<Y[p+G]) vt[p]=1; }
+  const search=(map,s0,s1,lo,hi,sl,at,thr)=>{ /* s0,s1: 두 기준축 위치, lo~hi: 탐색범위 */
+    const c=[], M=70, S=Math.abs(sl); for(let a=lo;a<hi;a++) for(let b=Math.max(lo,a-S);b<Math.min(hi,a+S);b++){ let k=0; for(let i=0;i<M;i++){ const t=i/(M-1), s=Math.round(s0+(s1-s0)*t), q=Math.round(a+(b-a)*t); if(map[at(s,q)]||map[at(s,q+1)]||map[at(s,q-1)]) k++; if(i===20&&k<9) break; } if(k/M>=thr) c.push({a,b,k}); }
+    c.sort((x,y)=>y.k-x.k); const o=[]; c.forEach(e=>{ if(!o.some(q=>Math.abs((q.a+q.b)-(e.a+e.b))/2<w*.022)) o.push(e); }); return o; };
+  const xa=Math.round(w*.36), xb=Math.round(w*.86), S=Math.round(w*.055);
+  const H=search(hz,xa,xb,12,Math.min(h-12,Math.round(barTop+w*.02)),S,(x,y)=>Math.max(0,Math.min(h-1,y))*w+x,.72).sort((p,q)=>(q.a+q.b)-(p.a+p.b));
+  if(H.length<6) return {H:H.length};
+  const yAt=(l,x)=>l.a+(l.b-l.a)*(x-xa)/(xb-xa);
+  if(H.length<7){ const e=H[5],f=H[4]; H.push({a:Math.max(2,2*e.a-f.a-4),b:Math.max(2,2*e.b-f.b-4)}); }
+  const y0=Math.round(yAt(H[6],w*.25)), y1=Math.round(yAt(H[0],w*.25));
+  const V=search(vt,y0+8,y1-8,Math.round(w*.12),Math.round(w*.45),Math.round(w*.05),(y,x)=>y*w+x,.62); if(!V.length) return {H:H.length};
+  const v=V[0], xAt=y=>v.a+(v.b-v.a)*(y-(y0+8))/((y1-8)-(y0+8));
+  const cell=k=>{ const T=H[k+1],B=H[k], xl=xAt((yAt(T,w*.33)+yAt(B,w*.33))/2)+w*.005, xr=w*.9; return {xl,xr,t:x=>yAt(T,x),b:x=>yAt(B,x)}; };
+  return {H:H.length,qty:cell(0),worker:cell(1),equip:cell(2),date:cell(3),name:cell(4),part:cell(5)};
+}
+/* 칸을 반듯하게 펴서 글자 부분만 잘라냄. 글자 덩어리(가로 구간)도 계산 */
+function slipCell(cv,c){
+  const g=cv.getContext('2d',{willReadFrequently:true}), im=g.getImageData(0,0,cv.width,cv.height).data, w=cv.width,h=cv.height;
+  const rh=(c.b((c.xl+c.xr)/2)-c.t((c.xl+c.xr)/2)); if(rh<18) return null; const K=84/rh, OW=Math.round((c.xr-c.xl)*K), OH=84, A=new Float32Array(OW*OH);
+  for(let x=0;x<OW;x++){ const sx=c.xl+x/K, t=c.t(sx), b=c.b(sx); for(let y=0;y<OH;y++){ const sy=t+(b-t)*(y+.5)/OH, x0=Math.max(0,Math.min(w-2,Math.floor(sx))), y0=Math.max(0,Math.min(h-2,Math.floor(sy))), fx=Math.min(1,Math.max(0,sx-x0)), fy=Math.min(1,Math.max(0,sy-y0));
+    const P=(X,Y)=>{ const p=(Y*w+X)*4; return im[p]*.3+im[p+1]*.59+im[p+2]*.11; }; A[y*OW+x]=(P(x0,y0)*(1-fx)+P(x0+1,y0)*fx)*(1-fy)+(P(x0,y0+1)*(1-fx)+P(x0+1,y0+1)*fx)*fy; } }
+  /* 구간별 배경 밝기 보정 */
+  const bg=new Float32Array(OW); for(let x=0;x<OW;x++){ const v=[]; for(let xx=Math.max(0,x-60);xx<Math.min(OW,x+61);xx+=6) for(let y=8;y<OH-8;y+=5) v.push(A[y*OW+xx]); v.sort((p,q)=>p-q); bg[x]=v[Math.floor(v.length*.8)]; }
+  let dk=1; { const v=[]; for(let y=9;y<OH-9;y+=2) for(let x=8;x<OW;x+=3) v.push(A[y*OW+x]/bg[x]); v.sort((p,q)=>p-q); dk=v[Math.floor(v.length*.01)]; }
+  const thr=dk+(1-dk)*.5, ink=new Uint8Array(OW*OH), V=new Uint8Array(OW*OH);
+  for(let y=0;y<OH;y++) for(let x=0;x<OW;x++){ const q=A[y*OW+x]/bg[x]; V[y*OW+x]=Math.max(0,Math.min(255,Math.round((q-dk)/((1-dk)*.85)*255))); if(q<thr&&y>=7&&y<OH-7&&x>6) ink[y*OW+x]=1; }
+  /* 열 묶음 */
+  const col=[]; for(let x=0;x<OW;x++){ let n=0,a=OH,b=0; for(let y=0;y<OH;y++) if(ink[y*OW+x]){ n++; if(y<a)a=y; if(y>b)b=y; } col.push({n,a,b}); }
+  let gr=[]; for(let x=0;x<OW;x++){ if(!col[x].n) continue; const l=gr[gr.length-1]; if(l&&x-l.x1<=1){ l.x1=x; l.a=Math.min(l.a,col[x].a); l.b=Math.max(l.b,col[x].b); l.n+=col[x].n; } else gr.push({x0:x,x1:x,a:col[x].a,b:col[x].b,n:col[x].n}); }
+  gr=gr.filter(q=>q.n>=12); /* 첫 글자 뒤 큰 빈칸 이후는 얼룩으로 보고 버림 */
+  const o=[]; for(const q of gr){ if(o.length&&q.x0-o[o.length-1].x1>75) break; o.push(q); } if(!o.length) return null;
+  const top=Math.min(...o.map(q=>q.a)), bot=Math.max(...o.map(q=>q.b)), hh=bot-top+1; o.forEach(q=>{ q.hy=(q.b-q.a+1)<hh*.3&&q.x1-q.x0>=4&&(q.a+q.b)/2>top+hh*.3&&(q.a+q.b)/2<top+hh*.75; });
+  return {V,OW,OH,gr:o,top,bot,col};
+}
+/* 하이픈이 옆 글자와 붙어 인쇄된 경우: 가운데 가는 가로획만 있는 마지막 구간에서 나눔 */
+function slipSplitHy(c){
+  if(c.gr.some((q,i)=>q.hy&&i>0)) return; const hh=c.bot-c.top+1, X1=c.gr[c.gr.length-1].x1; let run=null,last=null;
+  for(let x=c.gr[0].x0;x<=X1+1;x++){ const k=x<=X1&&c.col[x], ok=k&&k.n&&(k.b-k.a+1)<=hh*.24&&k.a>c.top+hh*.3&&k.b<c.top+hh*.78; if(ok){ run=run||{x0:x,x1:x}; run.x1=x; } else { if(run&&run.x1-run.x0>=hh*.1&&run.x1<X1-hh*.8&&run.x0>c.gr[0].x0+hh) last=run; run=null; } }
+  if(!last) return; const o=[]; for(const q of c.gr){ if(q.x1<last.x0||q.x0>last.x1){ o.push(q); continue; } if(q.x0<last.x0) o.push(Object.assign({},q,{x1:last.x0-1})); if(!o.some(z=>z.hy)) o.push({x0:last.x0,x1:last.x1,a:0,b:0,n:9,hy:true}); if(q.x1>last.x1) o.push(Object.assign({},q,{x0:last.x1+1})); } c.gr=o;
+}
+function slipPiece(c,i,j,tall){
+  const g=c.gr.slice(i,j), x0=Math.max(0,g[0].x0-3), x1=Math.min(c.OW-1,g[g.length-1].x1+3), y0=Math.max(4,c.top-3), y1=Math.min(c.OH-5,c.bot+3), k=(tall||46)/(y1-y0+1), t=mkCv(x1-x0+1,y1-y0+1), q=t.getContext('2d'), im=q.createImageData(t.width,t.height);
+  for(let y=0;y<t.height;y++) for(let x=0;x<t.width;x++){ const p=(y*t.width+x)*4; im.data[p]=im.data[p+1]=im.data[p+2]=c.V[(y0+y)*c.OW+x0+x]; im.data[p+3]=255; } q.putImageData(im,0,0);
+  const o=mkCv(t.width*k+40,t.height*k+36), z=o.getContext('2d'); z.fillStyle='#fff'; z.fillRect(0,0,o.width,o.height); z.imageSmoothingQuality='high'; z.drawImage(t,20,18,t.width*k,t.height*k); return o;
+}
+const ALNUM='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', DIG='0123456789';
+async function rd(wk,cv,wl,psm){ await wk.setParameters({tessedit_char_whitelist:wl||'',tessedit_pageseg_mode:String(psm||7)}); const d=(await wk.recognize(cv)).data; return {t:d.text.trim(),c:d.confidence}; }
+async function rdBest(wk,c,i,j,wl,ok){ let best={t:'',c:-1}; for(const h of [46,34,60]){ const r=await rd(wk,slipPiece(c,i,j,h),wl,7); r.t=r.t.replace(/\s/g,''); const g=ok?ok(r.t):true; if(g) r.c+=100; if(r.c>best.c) best=r; if(g&&r.c>=188) break; } return best; }
+async function slipReadCells(cv,G,eng){
+  const r={part:'',date:'',time:'',shift:'',equip:'',worker:'',conf:{}}, {ko,en}=eng; let c;
+  if((c=slipCell(cv,G.part))){ const h=c.gr.findIndex((q,i)=>q.hy&&i>0); let a,b;
+    if(h>0&&h<c.gr.length-1){ a=await rdBest(en,c,0,h,DIG,t=>t.length===5); b=await rdBest(en,c,h+1,c.gr.length,ALNUM,t=>t.length===5); if(a.t&&b.t) r.part=a.t+'-'+b.t; r.conf.part=Math.min(a.c,b.c)-100; }
+    if(!/^\d{5}-[0-9A-Z]{5}$/.test(r.part)){ const x=await rdBest(en,c,0,c.gr.length,ALNUM+'-',t=>slipPartsIn(t).length>0), p=slipPartsIn(x.t); if(p.length) r.part=p[0]; } }
+  if((c=slipCell(cv,G.date))){ const x=await rd(en,slipPiece(c,0,c.gr.length,46),DIG+'-:/ ',7), d=slipDateIn(x.t); if(d){ r.date=d.date; r.time=d.time; }
+    const y=await rd(ko,slipPiece(c,Math.max(0,c.gr.length-Math.ceil(c.gr.length*.45)),c.gr.length,46),'',7), z=y.t.replace(/\s/g,''); r.shift=/야/.test(z)?'야간':(/주/.test(z)?'주간':''); }
+  if((c=slipCell(cv,G.equip))){ slipSplitHy(c); const h=c.gr.findIndex((q,i)=>q.hy&&i>0), m=c.gr.length-h-1;
+    if(h>0&&m>=1){ const a=await rd(ko,slipPiece(c,0,h,46),'',7); let b='';
+      { let T=c.gr.slice(h+1); const x0=T[0].x0,x1=T[T.length-1].x1; if(T.length!==3&&x1-x0<(c.bot-c.top)*2.6){ const q=(x1-x0+1)/3; T=[0,1,2].map(i=>({x0:Math.round(x0+q*i)+(i?1:0),x1:Math.round(x0+q*(i+1))-1})); }
+        if(T.length===3){ const cc=Object.assign({},c,{gr:T}); let l={t:'',c:-1}; for(const H of [46,60,34]){ const z=await rd(en,slipPiece(cc,0,1,H),ALNUM.slice(10),10); if(/^[A-Z]$/.test(z.t)&&z.c>l.c) l=z; } const n=await rdBest(en,cc,1,3,DIG,t=>t.length===2); b=l.t+n.t; } }
+      if(!/^[A-Z]\d{2}$/.test(b)) b=(await rdBest(en,c,h+1,c.gr.length,ALNUM,t=>/^[A-Z]\d+$/.test(t))).t||b;
+      r.equip=slipProc(slipClean(a.t).replace(/\s/g,''))+'-'+b; }
+    else { const a=await rd(ko,slipPiece(c,0,c.gr.length,46),'',7); r.equip=slipClean(a.t); } }
+  if((c=slipCell(cv,G.worker))){ const a=await rd(ko,slipPiece(c,0,c.gr.length,46),'',7), b=a.c<70?await rd(ko,slipPiece(c,0,c.gr.length,34),'',7):a, z=a.c>=b.c?a:b; r.worker=slipClean(z.t); if(!/[가-힣A-Za-z]/.test(r.worker)) r.worker=''; r.conf.worker=z.c; }
+  return r;
+}
+async function slipRecognize(src,onp){
+  onp&&onp('바코드 읽는 중…'); let code='',pos=null;
+  try{ const z=await zxReady();
+    for(const [k,ro] of [[1,0],[src.width<1400?2.5:.5,0],[1,10],[1,-10],[.5,20],[.5,-20]]){ let c=src; const R=ro*Math.PI/180;
+      if(k!==1||ro){ const w=src.width*k,h=src.height*k; c=mkCv(w*Math.abs(Math.cos(R))+h*Math.abs(Math.sin(R)),h*Math.abs(Math.cos(R))+w*Math.abs(Math.sin(R))); const g=c.getContext('2d',{willReadFrequently:true}); g.fillStyle='#ddd'; g.fillRect(0,0,c.width,c.height); g.imageSmoothingQuality='high'; g.translate(c.width/2,c.height/2); g.rotate(R); g.drawImage(src,-w/2,-h/2,w,h); }
+      const hit=(await z.readBarcodes(c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height),{tryHarder:true,tryRotate:true,maxNumberOfSymbols:4})).find(r=>r.isValid!==false&&/^\d{12,20}$/.test(r.text));
+      if(hit){ code=hit.text; pos={}; for(const q of ['topLeft','topRight','bottomLeft','bottomRight']){ const X=hit.position[q].x-c.width/2,Y=hit.position[q].y-c.height/2; pos[q]={x:(X*Math.cos(R)+Y*Math.sin(R))/k+src.width/2,y:(-X*Math.sin(R)+Y*Math.cos(R))/k+src.height/2}; } break; } }
+  }catch(e){ console.warn('barcode',e); }
+  onp&&onp('글자인식 준비 중… (처음 한 번은 시간이 걸립니다)');
+  const eng=await ocrReady(); onp&&onp('글자 읽는 중…');
+  let view=pos&&slipRectify(src,pos,0); if(view){ const k=slipSkew(view); if(Math.abs(k)>.002) view=slipRectify(src,pos,k); } let r={part:'',date:'',time:'',shift:'',equip:'',worker:''}; const rect=!!view;
+  if(view){ const G=slipGrid(view,view.width*.543); r.H=G.H; if(G.part) Object.assign(r,await slipReadCells(view,G,eng)); r.grid=!!G.part; }
+  else { const s=1400/src.width; view=mkCv(1400,src.height*s); const g=view.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(src,0,0,view.width,view.height); }
+  if(!r.part||!r.date||!r.worker||!r.equip){ /* 칸을 못 찾은 항목은 전체 글자에서 보완 */
+    const b=mkCv(view.width,view.height); b.getContext('2d').drawImage(view,0,0); slipBinarize(b);
+    await eng.ko.setParameters({tessedit_char_whitelist:'',tessedit_pageseg_mode:'6'}); await eng.en.setParameters({tessedit_char_whitelist:'',tessedit_pageseg_mode:'6'});
+    const k=slipParse((await eng.ko.recognize(b)).data.text.split('\n'),code), e=slipParse((await eng.en.recognize(b)).data.text.split('\n'),code);
+    if(!r.part) r.part=e.part||k.part; if(!r.date){ const q=e.dateBy==='ocr'?e:k; if(q.dateBy==='ocr'){ r.date=q.date; r.time=q.time; } r.shift=r.shift||k.shift; } if(!r.grid){ r.equip=r.equip||k.equip; r.worker=r.worker||k.worker; } }
+  r.slip=code; const bm=/^\d{4}(\d\d)(\d\d)(\d\d)\d{5}$/.exec(code); r.slipDate=(bm&&+bm[2]>=1&&+bm[2]<=12&&+bm[3]>=1&&+bm[3]<=31)?`20${bm[1]}-${bm[2]}-${bm[3]}`:'';
+  r.dateBy=r.date?'ocr':(r.slipDate?'barcode':''); if(!r.date) r.date=r.slipDate;
+  r.view=view; r.rect=rect; return r;
+}
+
+/* ---------- 전표 화면 ---------- */
+let slipRes=null, slipSeq=0;
+function slipOpenCam(){ if(location.protocol==='file:'){ dlg('전표 촬영 인식은 인터넷 주소(링크)로 연 앱에서만 사용할 수 있습니다.',{info:true}); return; } ocrReady().catch(()=>{}); zxReady().catch(()=>{}); $('slipCam').value=''; $('slipCam').click(); }
+function slipBusy(t){ $('slipBusy').style.display=t?'block':'none'; $('slipBusy').textContent=t||''; $('slipForm').style.display=t?'none':''; $('slipOk').disabled=!!t; }
+async function slipLoad(file){
+  const url=URL.createObjectURL(file); try{ const im=new Image(); im.src=url; await im.decode(); const k=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)), c=mkCv(im.naturalWidth*k,im.naturalHeight*k), g=c.getContext('2d',{willReadFrequently:true}); g.imageSmoothingQuality='high'; g.drawImage(im,0,0,c.width,c.height); return c; } finally{ URL.revokeObjectURL(url); }
+}
+async function slipRun(file){
+  if(!file) return; const seq=++slipSeq; $('slipSheet').classList.add('on'); slipBusy('사진 여는 중…'); slipRes=null; $('slipImg').innerHTML='';
+  try{
+    const src=await slipLoad(file); if(seq!==slipSeq) return; $('slipImg').appendChild(src);
+    const r=await slipRecognize(src,t=>{ if(seq===slipSeq) slipBusy(t); }); if(seq!==slipSeq) return;
+    slipRes=r; $('slipImg').innerHTML=''; $('slipImg').appendChild(r.view);
+    const h=slipMatch(r.part,items()); $('sPart').value=h.length?items()[h[0]].part_no:r.part;
+    $('sDate').value=r.date?r.date+(r.time?' '+r.time:'')+(r.shift?'/'+r.shift:''):''; $('sEquip').value=r.equip; $('sWorker').value=r.worker; $('sSlip').value=r.slip;
+    slipBusy(''); slipCheck();
+  }catch(e){ if(seq!==slipSeq) return; slipBusy(''); ['sPart','sDate','sEquip','sWorker','sSlip'].forEach(k=>$(k).value=''); slipCheck(); $('slipWarn').textContent='⚠ 인식하지 못했습니다: '+(e&&e.message||e)+'. 인터넷 연결을 확인하고 다시 촬영하거나 직접 입력하세요.'; }
+}
+function slipCheck(){
+  const p=$('sPart').value.trim(), h=slipMatch(p,items()), I=items(); let t='';
+  if(h.length===1){ const it=I[h[0]]; t=`<span class="g">✔ 등록 품목: ${esc(itemLabel(it))}</span>`; }
+  else if(h.length>1) t=`<span class="b">같은 품번이 ${h.length}개 있습니다. 해당 품목을 선택하세요.</span><select id="sItem"><option value="">선택하세요</option>${h.map(i=>`<option value="${i}">${esc(itemLabel(I[i]))}</option>`).join('')}</select>`;
+  else { const n=p?slipNear(p,I):[]; t=`<span class="b">${p?'✖ 등록되지 않은 품번입니다. 사진과 비교하여 고쳐 주세요.':'✖ 품번을 읽지 못했습니다. 직접 입력하세요.'}${n.length?' (비슷한 등록 품번: '+n.map(esc).join(', ')+')':''}${p&&kind==='rep'?'<br/>적용하면 직접 입력 품번으로 처리합니다.':''}</span>`; }
+  $('slipHit').innerHTML=t;
+  const w=[], miss=[['sDate','작업일자'],['sEquip','설비'],['sWorker','작업자'],['sSlip','전표번호']].filter(x=>!$(x[0]).value.trim()).map(x=>x[1]); if(miss.length) w.push('⚠ 읽지 못한 항목: '+miss.join(', '));
+  const sd=slipRes&&slipRes.slipDate, dd=slipDateIn($('sDate').value); if(slipRes&&slipRes.dateBy==='barcode') w.push('⚠ 작업일자는 전표번호에서 추정한 값입니다.'); else if(sd&&dd&&dd.date!==sd) w.push('⚠ 작업일자가 전표번호의 날짜('+sd+')와 다릅니다. 확인하세요.');
+  $('slipWarn').textContent=w.join(' ');
+}
+function slipClose(){ slipSeq++; $('slipSheet').classList.remove('on'); $('slipImg').innerHTML=''; slipRes=null; }
+async function slipApply(){
+  const p=$('sPart').value.trim().toUpperCase(), h=slipMatch(p,items()); let idx=h.length===1?h[0]:-1;
+  if(h.length>1){ const v=$('sItem')?$('sItem').value:''; if(v===''){ toast('같은 품번이 여러 개입니다. 품목을 선택하세요'); return; } idx=Number(v); }
+  if(idx<0&&(kind!=='rep'||!p)){ toast(p?'등록되지 않은 품번입니다. 품번을 확인하세요':'품번을 입력하세요'); return; }
+  const g=id=>$(id).value.trim(), lot=[g('sDate')&&'작업일 '+g('sDate'),g('sEquip')&&'설비 '+g('sEquip'),g('sWorker')&&'작업자 '+g('sWorker'),g('sSlip')&&'전표 '+g('sSlip')].filter(Boolean).join(' · ');
+  if(lot.length>100&&!(await dlg('로트정보가 100자를 넘어 뒷부분이 잘립니다. 계속할까요?'))) return;
+  let edit=false;
+  if(kind==='rep'){
+    const same=cur.rep.part_no&&(idx>=0?cur.rep.src==='i:'+idx:cur.rep.part_no===p);
+    if(!same){ if(anyFilled()&&!(await dlg('입력 중인 값이 있습니다. 품번을 바꾸면 지워집니다. 계속할까요?'))) return; cur.vals=cur.vals.map(()=>'');
+      const q=(S.repParts||[]).findIndex(x=>x.part_no===p); if(idx>=0) await repPick('i:'+idx); else if(q>=0) await repPick('p:'+q); else { const k=cur.rep; cur.rep=Object.assign(newRepInfo(),{part_no:p,gauge:k.gauge,gaugeNo:k.gaugeNo,basis:k.basis}); resetVals(); edit=true; } }
+  } else if(idx!==cur.itemIdx){
+    if(anyFilled()&&!(await dlg('입력 중인 값이 있습니다. 품목을 바꾸면 지워집니다. 계속할까요?'))) return;
+    cur.itemIdx=idx; cur.n=null; cur.mode=curItem().mode; resetVals();
+  }
+  memoOf().lot=memoText(lot); slipClose(); persistDraft(); renderItemSelect(); renderInput(); toast(`${curItem().part_no} 선택 · 로트정보 입력됨`,3000); if(edit) openRepSheet();
+}
+$('btnSlip').addEventListener('click',slipOpenCam); $('slipRe').addEventListener('click',slipOpenCam);
+$('slipAlbum').addEventListener('click',()=>{ $('slipPick').value=''; $('slipPick').click(); });
+['slipCam','slipPick'].forEach(id=>$(id).addEventListener('change',e=>slipRun(e.target.files&&e.target.files[0])));
+['sPart','sDate','sEquip','sWorker','sSlip'].forEach(id=>$(id).addEventListener('input',slipCheck));
+$('slipCancel').addEventListener('click',slipClose); $('slipOk').addEventListener('click',slipApply);
 
 /* ===== PIN 해시 (입력앱·관리도 프로그램 공통, 순수 JS SHA-256) ===== */
 const PIN_ITER=20000;
